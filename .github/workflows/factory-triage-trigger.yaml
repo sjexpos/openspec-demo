@@ -34,7 +34,7 @@ jobs:
           npm install @receptron/laya@$LAYA_VERSION
           npm install marklassian@1.3.0
       - name: Run triage with Laya
-        run: npx --yes tsx .github/workflows/triage.mts "${{ inputs.jira_ticket }}"
+        run: node .github/workflows/triage.mts "${{ inputs.jira_ticket }}"
 
   # run-triage-agent:
   #   name: Run triage agent on Jira ticket
