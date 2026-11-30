@@ -22,6 +22,6 @@ jobs:
           echo "## trying PR\n\ndone" > test.md
           git status
           git add --all
-          git commit -c user.name="Sergio Exposito" -c user.email="79983696+sjexpos@users.noreply.github.com" -m "Trying PR"
+          git commit -m "Trying PR"
           git push -u origin try/pr
           gh pr create --base main --head try/pr --title "Try PR from workflow" --body "Body for try PR"
