@@ -19,7 +19,7 @@ env:
 jobs:
 
   run-sdd-agent:
-    name: Run SDD agent on Jira ticket
+    name: Run SDD agent on Jira ticket ${{ inputs.jira_ticket }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 360 # 6hs - max github timeout in no self-hosted
     services:
