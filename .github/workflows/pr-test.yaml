@@ -20,9 +20,8 @@ jobs:
         run: |
           git checkout -b try/pr
           echo "## trying PR\n\ndone" > test.md
-          echo "Body for try PR" > ./tmp/pr-body.md
-          ls -l ./tmp
+          git status
           git add --all
           git commit -c user.name="Sergio Exposito" -c user.email="79983696+sjexpos@users.noreply.github.com" -m "Trying PR"
           git push -u origin try/pr
-          gh pr create --base main --head try/pr --title "Try PR from workflow" --body-file ./tmp/pr-body.md
+          gh pr create --base main --head try/pr --title "Try PR from workflow" --body "Body for try PR"
