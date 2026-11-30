@@ -18,6 +18,8 @@ jobs:
           token: ${{ secrets.GH_PAT }}
       - name: Pull request
         run: |
+          git config --local user.email "sjexpos@gmail.com"
+          git config --local user.name "Sergio Exposito"
           git checkout -b try/pr
           echo "## trying PR\n\ndone" > test.md
           git status
