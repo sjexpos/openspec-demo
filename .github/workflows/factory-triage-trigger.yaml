@@ -34,6 +34,7 @@ jobs:
           npm install -g @receptron/laya@$LAYA_VERSION
           npm install -g marklassian@1.3.0
       - name: Run triage with Laya
+        run: |
           node .github/workflows/triage.mts ${{ inputs.jira_ticket }}"
 
   # run-triage-agent:
