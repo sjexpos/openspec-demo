@@ -17,6 +17,8 @@ jobs:
           submodules: 'recursive'
           token: ${{ secrets.GH_PAT }}
       - name: Pull request
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           git config --local user.email "sjexpos@gmail.com"
           git config --local user.name "Sergio Exposito"
