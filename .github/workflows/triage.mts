@@ -44,9 +44,10 @@ export async function classifyTicket(laya: Laya, key: string, title: string, des
 }
 
 console.log("Starting ...")
-const laya = await Laya.load({
-  onProgress: layaLoadOnProgress,
-});
+const laya = await Laya.load();
+// const laya = await Laya.load({
+//   onProgress: layaLoadOnProgress,
+// });
 
 console.log("Asking Laya ...                                   ");
 const results = await Promise.all(keys.map(async (key: string) => {
