@@ -24,12 +24,14 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.demo.application.exceptions.ConflictException;
 import com.example.demo.application.exceptions.NotFoundException;
 import com.example.demo.application.services.BrandService;
 import com.example.demo.domain.models.brand.Brand;
@@ -276,5 +278,71 @@ class BrandControllerTests {
         .update(
             anyLong(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
             any());
+  }
+
+  @Test
+  @DisplayName(
+      "DELETE /api/brands/{id} returns 200 with removal payload and no audit fields (KAN-7)")
+  void delete_shouldReturn200_when_liveBrandUnreferenced() throws Exception {
+    // Given
+    given(brandService.deleteById(1L)).willReturn(liveBrand(1L, "brand-a"));
+
+    // When / Then
+    mockMvc
+        .perform(delete("/api/brands/1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.id").value(1))
+        .andExpect(jsonPath("$.data.name").value("brand-a"))
+        .andExpect(jsonPath("$.data.brandTypeName").value("grower"))
+        .andExpect(jsonPath("$.data.enabled").value(true))
+        .andExpect(jsonPath("$.data.createdAt").doesNotExist())
+        .andExpect(jsonPath("$.data.modifiedAt").doesNotExist())
+        .andExpect(jsonPath("$.data.deletedAt").doesNotExist());
+  }
+
+  @Test
+  @DisplayName("DELETE /api/brands/{id} service NotFoundException returns 404 (KAN-7)")
+  void delete_shouldReturn404_when_serviceThrowsNotFound() throws Exception {
+    // Given
+    given(brandService.deleteById(999L))
+        .willThrow(new NotFoundException("Brand not found with ID: 999"));
+
+    // When / Then
+    mockMvc
+        .perform(delete("/api/brands/999"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.errors[0].field").value("general"));
+  }
+
+  @Test
+  @DisplayName("DELETE /api/brands/{id} service ConflictException returns 409 (KAN-7)")
+  void delete_shouldReturn409_when_serviceThrowsConflict() throws Exception {
+    // Given
+    given(brandService.deleteById(2L))
+        .willThrow(
+            new ConflictException(
+                "Brand with ID: 2 cannot be deleted because it is used by products"));
+
+    // When / Then
+    mockMvc
+        .perform(delete("/api/brands/2"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.status").value(409))
+        .andExpect(jsonPath("$.errors[0].field").value("general"));
+  }
+
+  @Test
+  @DisplayName(
+      "DELETE /api/brands/{id} non-numeric id returns 400 and never calls the service (KAN-7)")
+  void delete_shouldReturn400_when_nonNumericId() throws Exception {
+    // When / Then
+    mockMvc
+        .perform(delete("/api/brands/not-a-number"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.errors[0].field").value("id"));
+
+    verify(brandService, never()).deleteById(any());
   }
 }

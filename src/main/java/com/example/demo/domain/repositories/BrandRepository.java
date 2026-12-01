@@ -18,8 +18,28 @@
 package com.example.demo.domain.repositories;
 
 import com.example.demo.domain.models.brand.Brand;
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface BrandRepository extends JpaRepository<Brand, Long> {}
+public interface BrandRepository extends JpaRepository<Brand, Long> {
+
+  /**
+   * Resolves a live brand while holding an exclusive row lock.
+   *
+   * <p>Used by every brand write path (update and delete). The {@code @SQLRestriction} on
+   * {@code Brand} keeps this read live-only, so a write overlapping a committed soft-delete
+   * observes no row and resolves to {@code 404 Not Found} without writing anything.
+   *
+   * @param id the brand identifier
+   * @return the live brand with the row locked, or empty when missing or soft-deleted
+   */
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("SELECT b FROM Brand b WHERE b.id = :id")
+  Optional<Brand> findByIdForUpdate(@Param("id") Long id);
+}

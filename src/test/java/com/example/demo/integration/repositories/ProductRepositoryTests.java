@@ -208,8 +208,7 @@ class ProductRepositoryTests extends RepositoryTest {
   }
 
   @Test
-  void should_returnFalse_when_onlyOcpcHolderIsSoftDeleted() {
-    // Given
+  void should_returnFalse_when_onlyOcpcHolderIsSoftDeleted() { // Given
     Product product = createProduct("OCPC-SOFT-DELETED-001");
     product.setDeletedAt(LocalDateTime.now());
     this.entityManager.persistAndFlush(product);
@@ -258,5 +257,27 @@ class ProductRepositoryTests extends RepositoryTest {
     // And — entity must be hidden from normal repository queries
     Optional<Product> result = productRepository.findById(product.getId());
     assertTrue(result.isEmpty());
+  }
+
+  @Test
+  void should_returnTrue_when_liveProductReferencesBrand() {
+    // Given
+    Product persisted = createProduct("OCPC-BRAND-REF-001");
+
+    // When / Then
+    assertTrue(productRepository.existsByBrandId(persisted.getBrand().getId()));
+  }
+
+  @Test
+  void should_returnFalse_when_onlySoftDeletedProductsReferenceBrand() {
+    // Given
+    Product product = createProduct("OCPC-BRAND-REF-SOFT-001");
+    Long brandId = product.getBrand().getId();
+    product.setDeletedAt(LocalDateTime.now());
+    this.entityManager.persistAndFlush(product);
+    this.entityManager.clear();
+
+    // When / Then
+    assertFalse(productRepository.existsByBrandId(brandId));
   }
 }

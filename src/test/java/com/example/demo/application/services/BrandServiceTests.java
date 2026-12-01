@@ -23,11 +23,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 
+import com.example.demo.application.exceptions.ConflictException;
 import com.example.demo.application.exceptions.NotFoundException;
 import com.example.demo.domain.models.brand.Brand;
 import com.example.demo.domain.models.brand.BrandType;
@@ -183,7 +185,7 @@ class BrandServiceTests extends ServiceTest {
     // Given
     Brand brand = liveBrand(1L, "original");
     given(brandTypeRepository.findByName("processor")).willReturn(Optional.of(resolvedBrandType));
-    given(brandRepository.findById(1L)).willReturn(Optional.of(brand));
+    given(brandRepository.findByIdForUpdate(1L)).willReturn(Optional.of(brand));
     given(brandRepository.save(any(Brand.class))).willAnswer(inv -> inv.getArgument(0));
 
     // When
@@ -224,7 +226,7 @@ class BrandServiceTests extends ServiceTest {
   void update_shouldApplyPartial_andSaveOnce() {
     // Given
     Brand brand = liveBrand(1L, "original");
-    given(brandRepository.findById(1L)).willReturn(Optional.of(brand));
+    given(brandRepository.findByIdForUpdate(1L)).willReturn(Optional.of(brand));
     given(brandRepository.save(any(Brand.class))).willAnswer(inv -> inv.getArgument(0));
 
     // When
@@ -257,7 +259,7 @@ class BrandServiceTests extends ServiceTest {
   @DisplayName("update with a non-existent id throws NotFoundException and does not save")
   void update_shouldThrow_when_nonexistent_andDoNotSave() {
     // Given
-    given(brandRepository.findById(77L)).willReturn(Optional.empty());
+    given(brandRepository.findByIdForUpdate(77L)).willReturn(Optional.empty());
 
     // When / Then
     assertThrows(
@@ -273,7 +275,7 @@ class BrandServiceTests extends ServiceTest {
   @DisplayName("update on a soft-deleted brand throws NotFoundException")
   void update_shouldThrow_when_softDeleted() {
     // Given
-    given(brandRepository.findById(2L)).willReturn(Optional.empty());
+    given(brandRepository.findByIdForUpdate(2L)).willReturn(Optional.empty());
 
     // When / Then
     assertThrows(
@@ -291,7 +293,7 @@ class BrandServiceTests extends ServiceTest {
     // Given / When
     Brand brand = liveBrand(1L, "original");
     given(brandTypeRepository.findByName("invalid")).willReturn(Optional.empty());
-    given(brandRepository.findById(1L)).willReturn(Optional.of(brand));
+    given(brandRepository.findByIdForUpdate(1L)).willReturn(Optional.of(brand));
 
     // Then
     assertThrows(
@@ -308,7 +310,7 @@ class BrandServiceTests extends ServiceTest {
   void update_shouldLeaveEnabled_when_omitted() {
     // Given
     Brand brand = liveBrand(1L, "brand");
-    given(brandRepository.findById(1L)).willReturn(Optional.of(brand));
+    given(brandRepository.findByIdForUpdate(1L)).willReturn(Optional.of(brand));
     given(brandRepository.save(any(Brand.class))).willAnswer(inv -> inv.getArgument(0));
 
     // When
@@ -325,7 +327,7 @@ class BrandServiceTests extends ServiceTest {
   void update_shouldApplyFalse_when_enabledFalse() {
     // Given
     Brand brand = liveBrand(1L, "brand");
-    given(brandRepository.findById(1L)).willReturn(Optional.of(brand));
+    given(brandRepository.findByIdForUpdate(1L)).willReturn(Optional.of(brand));
     given(brandRepository.save(any(Brand.class))).willAnswer(inv -> inv.getArgument(0));
 
     // When
@@ -335,5 +337,110 @@ class BrandServiceTests extends ServiceTest {
 
     // Then
     assertEquals(Boolean.FALSE, result.getEnabled());
+  }
+
+  @Test
+  @DisplayName("deleteById soft-deletes via the locking read and saves once (KAN-7)")
+  void deleteById_shouldSoftDelete_when_liveBrandUnreferenced() {
+    // Given
+    Brand brand = liveBrand(1L, "retire");
+    given(brandRepository.findByIdForUpdate(1L)).willReturn(Optional.of(brand));
+    given(productRepository.existsByBrandId(1L)).willReturn(false);
+    given(brandRepository.save(any(Brand.class))).willAnswer(inv -> inv.getArgument(0));
+
+    // When
+    Brand result = brandService.deleteById(1L);
+
+    // Then
+    assertNotNull(result.getDeletedAt());
+    then(brandRepository).should(times(1)).findByIdForUpdate(1L);
+    then(productRepository).should(times(1)).existsByBrandId(1L);
+    then(brandRepository).should(times(1)).save(any(Brand.class));
+    then(brandRepository).should(never()).findById(anyLong());
+  }
+
+  @Test
+  @DisplayName("deleteById throws NotFoundException when the locking read is empty (KAN-7)")
+  void deleteById_shouldThrowNotFound_when_lockingReadEmpty() {
+    // Given
+    given(brandRepository.findByIdForUpdate(99L)).willReturn(Optional.empty());
+
+    // When / Then
+    assertThrows(NotFoundException.class, () -> brandService.deleteById(99L));
+
+    then(productRepository).should(never()).existsByBrandId(anyLong());
+    then(brandRepository).should(never()).save(any(Brand.class));
+  }
+
+  @Test
+  @DisplayName(
+      "deleteById throws ConflictException when a live product references the brand (KAN-7)")
+  void deleteById_shouldThrowConflict_when_liveProductReferencesBrand() {
+    // Given
+    Brand brand = liveBrand(1L, "guarded");
+    given(brandRepository.findByIdForUpdate(1L)).willReturn(Optional.of(brand));
+    given(productRepository.existsByBrandId(1L)).willReturn(true);
+
+    // When / Then
+    assertThrows(ConflictException.class, () -> brandService.deleteById(1L));
+
+    then(brandRepository).should(never()).save(any(Brand.class));
+    assertTrue(brand.getDeletedAt() == null);
+  }
+
+  @Test
+  @DisplayName("update resolves the brand via the locking read and never via findById (KAN-7)")
+  void update_shouldUseLockingRead_when_resolvingBrand() {
+    // Given
+    Brand brand = liveBrand(1L, "original");
+    given(brandRepository.findByIdForUpdate(1L)).willReturn(Optional.of(brand));
+    given(brandRepository.save(any(Brand.class))).willAnswer(inv -> inv.getArgument(0));
+
+    // When
+    Brand result =
+        brandService.update(
+            1L, "renamed", null, null, null, null, null, null, null, null, null, null, null);
+
+    // Then
+    assertEquals("renamed", result.getName());
+    then(brandRepository).should(times(1)).findByIdForUpdate(1L);
+    then(brandRepository).should(never()).findById(anyLong());
+    then(brandRepository).should(times(1)).save(any(Brand.class));
+  }
+
+  @Test
+  @DisplayName("update throws NotFoundException when the locking read resolves nothing (KAN-7)")
+  void update_shouldThrowNotFound_when_lockingReadEmpty() {
+    // Given
+    given(brandRepository.findByIdForUpdate(77L)).willReturn(Optional.empty());
+
+    // When / Then
+    assertThrows(
+        NotFoundException.class,
+        () ->
+            brandService.update(
+                77L, "name", null, null, null, null, null, null, null, null, null, null, null));
+
+    then(brandRepository).should(never()).save(any(Brand.class));
+    then(brandRepository).should(never()).findById(anyLong());
+  }
+
+  @Test
+  @DisplayName("update never assigns deletedAt (KAN-7)")
+  void update_shouldNeverAssignDeletedAt_when_applyingChanges() {
+    // Given
+    Brand brand = org.mockito.Mockito.spy(liveBrand(1L, "original"));
+    given(brandRepository.findByIdForUpdate(1L)).willReturn(Optional.of(brand));
+    given(brandRepository.save(any(Brand.class))).willAnswer(inv -> inv.getArgument(0));
+
+    // When
+    Brand result =
+        brandService.update(
+            1L, "renamed", null, null, null, null, null, null, null, null, null, null, null);
+
+    // Then
+    assertTrue(result.getDeletedAt() == null);
+    org.mockito.Mockito.verify(brand, org.mockito.Mockito.never())
+        .setDeletedAt(org.mockito.ArgumentMatchers.any());
   }
 }

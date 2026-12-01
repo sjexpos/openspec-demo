@@ -27,4 +27,15 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
   // Derived query relying on Product's @SQLRestriction("deleted_at IS NULL") (D7): answers
   // "is this OCPC used by a live product?" without repeating the predicate explicitly.
   boolean existsByOcpc(String ocpc);
+
+  /**
+   * Answers whether at least one live (non-deleted) product references the given brand.
+   *
+   * <p>Liveness is enforced by {@code Product}'s {@code @SQLRestriction}, mirroring
+   * {@code existsByOcpc}: soft-deleted products never block a brand delete.
+   *
+   * @param brandId the brand identifier
+   * @return true when a live product references the brand, false otherwise
+   */
+  boolean existsByBrandId(Long brandId);
 }

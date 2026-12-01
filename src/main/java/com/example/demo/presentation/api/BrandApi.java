@@ -21,6 +21,7 @@ import com.example.demo.presentation.api.model.CreateBrandRequest;
 import com.example.demo.presentation.api.model.CreateBrandResponse;
 import com.example.demo.presentation.api.model.GetAllBrandsResponse;
 import com.example.demo.presentation.api.model.GetBrandResponse;
+import com.example.demo.presentation.api.model.RemoveBrandResponse;
 import com.example.demo.presentation.api.model.UpdateBrandRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -31,6 +32,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -75,13 +77,50 @@ public interface BrandApi {
   @ResponseStatus(value = HttpStatus.OK)
   @Operation(
       summary = "Update a brand",
-      description = "Partially or fully updates a brand and returns the updated brand")
+      description =
+          "Partially or fully updates a brand and returns the updated brand. "
+              + "When the update overlaps a committed soft-delete (including when the update "
+              + "starts while the delete still holds the row lock), the brand resolves to not "
+              + "found and 404 is returned with nothing written.")
   @ApiResponses({
     @ApiResponse(responseCode = "200", description = "Brand updated successfully"),
     @ApiResponse(responseCode = "400", description = "Invalid input"),
-    @ApiResponse(responseCode = "404", description = "Brand not found")
+    @ApiResponse(
+        responseCode = "404",
+        description =
+            "Brand not found, including when the brand was soft-deleted before or while the update"
+                + " was in flight")
   })
   DataResponse<GetBrandResponse> update(
       @Parameter(description = "Brand ID", required = true) @PathVariable Long id,
       @Valid @RequestBody UpdateBrandRequest request);
+
+  /**
+   * Soft-deletes a brand that is not referenced by any live product.
+   *
+   * <p>Returns {@code 200 OK} with the removal payload. A brand that does not exist or is
+   * already soft-deleted returns {@code 404}, even when a live product still references it. A
+   * brand referenced by at least one live product returns {@code 409} and nothing is written.
+   * The route never returns {@code 204}.
+   *
+   * @param id the brand identifier
+   * @return the soft-deleted brand wrapped in the standard data response
+   */
+  @DeleteMapping("/{id}")
+  @ResponseStatus(value = HttpStatus.OK)
+  @Operation(
+      summary = "Delete a brand",
+      description =
+          "Soft-deletes a brand by ID and returns the deleted brand. A repeat delete of the same"
+              + " brand returns 404 because the deleted brand is unobservable.")
+  @ApiResponses({
+    @ApiResponse(responseCode = "200", description = "Brand deleted successfully"),
+    @ApiResponse(responseCode = "400", description = "Invalid brand ID"),
+    @ApiResponse(responseCode = "404", description = "Brand not found"),
+    @ApiResponse(
+        responseCode = "409",
+        description = "Brand cannot be deleted because it is used by live products")
+  })
+  DataResponse<RemoveBrandResponse> delete(
+      @Parameter(description = "Brand ID", required = true) @PathVariable Long id);
 }

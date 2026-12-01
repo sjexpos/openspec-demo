@@ -164,4 +164,34 @@ class BrandRepositoryTests extends RepositoryTest {
     Optional<Brand> result = brandRepository.findById(brand.getId());
     assertTrue(result.isEmpty());
   }
+
+  @Test
+  void findByIdForUpdate_when_live_returnsBrand() {
+    // Given
+    Brand brand = createBrand("locklive");
+
+    // When
+    Optional<Brand> result = brandRepository.findByIdForUpdate(brand.getId());
+
+    // Then
+    assertTrue(result.isPresent());
+    assertEquals(brand.getId(), result.orElseThrow().getId());
+  }
+
+  @Test
+  void findByIdForUpdate_when_softDeleted_returnsEmpty() {
+    // Given
+    Brand brand = createBrand("lockdeleted");
+    brand.setDeletedAt(LocalDateTime.now());
+    this.entityManager.persistAndFlush(brand);
+
+    // Simulate a clean session so the locked read hits the database, not the cache.
+    this.entityManager.clear();
+
+    // When
+    Optional<Brand> result = brandRepository.findByIdForUpdate(brand.getId());
+
+    // Then
+    assertTrue(result.isEmpty());
+  }
 }

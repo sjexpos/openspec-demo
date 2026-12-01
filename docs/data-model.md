@@ -182,6 +182,11 @@ Represents a cannabis product brand that manufactures or supplies products.
 - `brand_featured_products`: One-to-many relationship — a brand can feature multiple products
 - `products`: One-to-many relationship — a brand can produce multiple products
 
+**Logical deletion and brand retirement:**
+- A brand is retired by logical deletion only: the row is never physically removed. On delete the system sets `deleted_at`, refreshes `modified_at`, leaves `deleted_by` unset (no authenticated principal exists), and modifies no product or child row.
+- Only *live* (non-deleted) products block the delete (`409 Conflict`); soft-deleted products, `brand_images`, `brand_videos`, `brand_featured_products` and `fav_user_brands` never block it.
+- `PATCH` and `DELETE` on a brand share the same exclusive row lock (`PESSIMISTIC_WRITE` via `findByIdForUpdate`): an update overlapping a committed soft-delete resolves to `404 Not Found` and writes nothing, and no write path ever clears `deleted_at`.
+
 ### 8. Brand Types
 
 Lookup table for categorizing brands (e.g., grower, processor, distributor).
@@ -713,16 +718,16 @@ Junction table storing user favorite products.
 Junction table storing user favorite brands.
 
 **Fields:**
-- `id`: Unique identifier (Primary Key, auto-increment)
+- `id`: Unique identifier for the favorite brand entry (Primary Key, auto-increment)
 - `user_id`: Reference to the user (int, required)
-- `brand_id`: Reference to the favorited brand (int, required)
+- `brand_id`: Reference to the favorited brand (int, required) — schema-only reference with **no enforced foreign key** in the database (no matching constraint in the Flyway FK block)
 
 **Validation Rules:**
 - Each combination of `user_id` and `brand_id` should be unique
 - `user_id` references an external user management system
 
 **Relationships:**
-- `brand_id`: Many-to-one relationship with **Brands** — each favorite references one brand
+- `brand_id`: Schema-only reference to **Brands** — each favorite names one brand, but the database enforces no foreign key, so the row is untouched by brand retirement and a favorite may name a soft-deleted brand
 
 ### 36. Dispensary Products
 
@@ -1245,7 +1250,7 @@ erDiagram
     FAV_USER_BRANDS {
         int id PK
         int user_id FK "NOT NULL"
-        int brand_id FK "NOT NULL"
+        int brand_id "NOT NULL, schema-only ref, no enforced FK"
     }
 
     %% -------------------- CONFIG --------------------

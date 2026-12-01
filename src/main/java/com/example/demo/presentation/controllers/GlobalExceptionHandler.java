@@ -56,10 +56,25 @@ public class GlobalExceptionHandler {
     return build(HttpStatus.CONFLICT, request, fieldErrors);
   }
 
+  /**
+   * Maps an unexpected persistence-layer data-integrity violation to a sanitized {@code 409
+   * Conflict}.
+   *
+   * <p>The response carries the fixed message {@code "The operation conflicts with existing
+   * data"} on the {@code data_integrity} field. The raw exception — which may embed SQL text,
+   * constraint names or stack-trace material — is logged server-side at ERROR level and never
+   * returned to the client.
+   *
+   * @param ex the data-integrity violation raised by the persistence layer
+   * @param request the current HTTP request, used to report the path
+   * @return a {@code 409} error response with the sanitized fixed message
+   */
   @ExceptionHandler(DataIntegrityViolationException.class)
   public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
       DataIntegrityViolationException ex, HttpServletRequest request) {
-    List<FieldError> fieldErrors = List.of(new FieldError("data_integrity", ex.getMessage()));
+    log.error("Data integrity violation while serving {}", request.getRequestURI(), ex);
+    List<FieldError> fieldErrors =
+        List.of(new FieldError("data_integrity", "The operation conflicts with existing data"));
     return build(HttpStatus.CONFLICT, request, fieldErrors);
   }
 

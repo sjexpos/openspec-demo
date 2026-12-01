@@ -72,6 +72,14 @@ class GlobalExceptionHandlerTest {
       throw new RuntimeException("Intentional test exception");
     }
 
+    @GetMapping("/test/data-integrity-error")
+    void throwDataIntegrityViolationException() {
+      throw new org.springframework.dao.DataIntegrityViolationException(
+          "duplicate key value violates unique constraint \"uk_products_ocpc\" "
+              + "Detail: Key (ocpc)=(OCPC-001) already exists. "
+              + "INSERT INTO products (ocpc) VALUES ('OCPC-001')");
+    }
+
     @PostMapping("/test/validations")
     public ResponseEntity<String> postMethodName(@Valid @RequestBody TestRequest request) {
       return ResponseEntity.ok().body("Success");
@@ -184,5 +192,28 @@ class GlobalExceptionHandlerTest {
                     allOf(
                         hasEntry("field", "enumeration"),
                         hasEntry("message", "enumeration must not be empty")))));
+  }
+
+  @Test
+  @DisplayName(
+      "Should return sanitized 409 with fixed message for data-integrity violations (KAN-7)")
+  void handleDataIntegrityViolation_shouldReturnSanitized409() throws Exception {
+    var result =
+        mockMvc
+            .perform(get("/test/data-integrity-error"))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.status").value(409))
+            .andExpect(jsonPath("$.path").value("/test/data-integrity-error"))
+            .andExpect(jsonPath("$.errors[0].field").value("data_integrity"))
+            .andExpect(
+                jsonPath("$.errors[0].message").value("The operation conflicts with existing data"))
+            .andExpect(jsonPath("$.timestamp").isString())
+            .andReturn();
+
+    String body = result.getResponse().getContentAsString();
+    org.assertj.core.api.Assertions.assertThat(body)
+        .doesNotContain("uk_products_ocpc")
+        .doesNotContain("duplicate key value")
+        .doesNotContain("INSERT INTO");
   }
 }

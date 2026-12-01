@@ -17,6 +17,7 @@
 
 package com.example.demo.application.services;
 
+import com.example.demo.application.exceptions.ConflictException;
 import com.example.demo.application.exceptions.NotFoundException;
 import com.example.demo.domain.models.brand.Brand;
 import java.util.Optional;
@@ -56,4 +57,19 @@ public interface BrandService {
       Integer adminId,
       Boolean enabled)
       throws NotFoundException;
+
+  /**
+   * Soft-deletes a live brand.
+   *
+   * <p>Evaluation order: exclusive locking read ({@code findByIdForUpdate}) first — empty
+   * resolves to {@code 404 Not Found}; then the live-product guard ({@code existsByBrandId}) —
+   * a live reference resolves to {@code 409 Conflict} with nothing written; otherwise the
+   * brand is stamped with the deletion timestamp and saved.
+   *
+   * @param id the brand identifier
+   * @return the soft-deleted brand
+   * @throws NotFoundException when no live brand exists for the identifier
+   * @throws ConflictException when at least one live product references the brand
+   */
+  Brand deleteById(Long id) throws NotFoundException, ConflictException;
 }
