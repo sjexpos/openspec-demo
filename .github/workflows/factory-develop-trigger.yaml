@@ -14,13 +14,30 @@ env:
   OPENCODE_VERSION: 1.19.6
   OPENSPEC_VERSION: 1.10.0
   SDD_AGENT: orchestrator
+  SDD_PROMPT_TEMPLATE: ".github/workflows/prompts/factory-develop.md"
   PR_AGENT: orchestrator
-
+  PR_PROMPT_TEMPLATE: ".github/workflows/prompts/factory-pr.md"
+# vars:
+#   JIRA_BASE: 
+#   GPG_SIGNING_KEY_ID: 
+#   COMMITTER_NAME: 
+#   COMMITTER_EMAIL: 
+# secrets:
+#   DOCKERHUB_USERNAME:
+#   DOCKERHUB_TOKEN:
+#   GH_PAT: 
+#   GPG_PRIVATE_KEY:
+#   JIRA_USERNAME:
+#   JIRA_API_TOKEN: 
+#   CONFLUENCE_USERNAME:
+#   CONFLUENCE_API_TOKEN:
+#   NVIDIA_API_KEY:
+#   OPENCODEGO_API_KEY: 
 jobs:
 
   run-sdd-agent:
     name: Run SDD agent on Jira ticket ${{ inputs.jira_ticket }}"
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 360 # 6hs - max github timeout in no self-hosted
     services:
       postgres:
@@ -62,18 +79,38 @@ jobs:
         with:
           submodules: 'recursive'
           token: ${{ secrets.GH_PAT }}
+      - name: Import GPG signing key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_SIGNING_KEY_ID: ${{ vars.GPG_SIGNING_KEY_ID }}
+          COMMITTER_NAME: ${{ vars.COMMITTER_NAME }}
+          COMMITTER_EMAIL: ${{ vars.COMMITTER_EMAIL }}
+        run: |
+          if [ -z "$GPG_PRIVATE_KEY" ]; then
+            echo "::error::The GPG_PRIVATE_KEY secret is not set." >&2
+            exit 1
+          fi
+          echo "$GPG_PRIVATE_KEY" | gpg --batch --no-tty --import
+          gpg --list-secret-keys --keyid-format long
+      - name: Configure commit signing
+        run: |
+          git config --local user.name "$COMMITTER_NAME"
+          git config --local user.email "$COMMITTER_EMAIL"
+          git config --local gpg.format openpgp
+          git config --local user.signingkey "$GPG_SIGNING_KEY_ID"
+          git config --local commit.gpgsign true
       - name: Resolve develop prompt
         id: resolve-develop-prompt
         uses: ./.github/actions/resolve-jira-ticket
         with:
           jira-ticket: ${{ inputs.jira_ticket }}
-          prompt-template: ".github/workflows/prompts/factory-develop.md"
+          prompt-template: ${{ env.SDD_PROMPT_TEMPLATE }}
       - name: Resolve pull request prompt
         id: resolve-pr-prompt
         uses: ./.github/actions/resolve-jira-ticket
         with:
           jira-ticket: ${{ steps.resolve-develop-prompt.outputs.jira-ticket }}
-          prompt-template: ".github/workflows/prompts/factory-pr.md"
+          prompt-template: ${{ env.PR_PROMPT_TEMPLATE }}
           prompt-file: ${{ runner.temp }}/jira-ticket-prompts/Prompt-pr.txt
       - name: Export jira ticket environment
         env:
@@ -145,5 +182,6 @@ jobs:
           CONFLUENCE_API_TOKEN: ${{ secrets.CONFLUENCE_API_TOKEN }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           OPENCODEGO_API_KEY: ${{ secrets.OPENCODEGO_API_KEY }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           opencode run --agent "$PR_AGENT" "$PR_PROMPT_CONTENT"

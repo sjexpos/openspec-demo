@@ -15,7 +15,12 @@ env:
   OPENCODE_VERSION: 1.19.6
   TRIAGE_AGENT: Build
   TRIAGE_PROMPT: ".github/workflows/prompts/factory-triage.md"
-
+# vars:
+#   JIRA_BASE: 
+# secrets:
+#   GH_PAT: 
+#   JIRA_USERNAME:
+#   JIRA_API_TOKEN: 
 jobs:
   run-triage-agent:
     name: Run triage agent on Jira ticket ${{ inputs.jira_ticket }}"

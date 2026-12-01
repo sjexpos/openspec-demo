@@ -7,7 +7,7 @@ import { markdownToAdf } from 'marklassian';
 const keys = process.argv.slice(2).filter((a) => /^[A-Z][A-Z0-9]+-\d+$/.test(a));
 
 export const PRIORITY: Record<string, string> = { critical: "Highest", alta: "High", media: "Medium", baja: "Low" };
-export const JIRA_STATE: Record<string, string> = { started: "IN TRIAGE", triaged: "READY FOR DEVELOP", gate_fail: "HUMAN QUESTION" };
+export const JIRA_STATE: Record<string, string> = { started: "TRIAGING", triaged: "TO BE REFINED", gate_fail: "TO BE REFINED" };
 
 if (!keys.length) { 
     console.error("Uso: npm run triage -- KAN-130 [KAN-131 ...]"); process.exit(1); 
