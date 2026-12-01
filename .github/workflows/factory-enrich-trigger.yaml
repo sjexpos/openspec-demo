@@ -14,8 +14,17 @@ permissions:
 env:
   OPENCODE_VERSION: 1.19.6
   ENRICH_AGENT: enrich-story-orchestrator
-  ENRICH_PROMPT: ".github/workflows/prompts/factory-enrich.md"
-
+  ENRICH_PROMPT_TEMPLATE: ".github/workflows/prompts/factory-enrich.md"
+# vars:
+#   JIRA_BASE: 
+# secrets:
+#   GH_PAT: 
+#   JIRA_USERNAME:
+#   JIRA_API_TOKEN: 
+#   CONFLUENCE_USERNAME:
+#   CONFLUENCE_API_TOKEN:
+#   NVIDIA_API_KEY:
+#   OPENCODEGO_API_KEY: 
 jobs:
   run-enrich-agent:
     name: Run enrich agent on Jira ticket ${{ inputs.jira_ticket }}"
@@ -34,7 +43,7 @@ jobs:
         uses: ./.github/actions/resolve-jira-ticket
         with:
           jira-ticket: ${{ inputs.jira_ticket }}
-          prompt-template: ${{ env.ENRICH_PROMPT }}
+          prompt-template: ${{ env.ENRICH_PROMPT_TEMPLATE }}
       - name: Export jira ticket environment
         env:
           JIRA_TICKET_VALUE: ${{ steps.resolve-jira-ticket.outputs.jira-ticket }}
