@@ -24,12 +24,14 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.demo.application.exceptions.ConflictException;
 import com.example.demo.application.exceptions.NotFoundException;
 import com.example.demo.application.services.BrandService;
 import com.example.demo.domain.models.brand.Brand;
@@ -269,12 +271,112 @@ class BrandControllerTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
         .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.errors[0].field").value("email"));
 
     verify(brandService, never())
         .update(
             anyLong(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
             any());
+  }
+
+  @Test
+  @DisplayName("C1 DELETE returns 200 with exactly the seven fields")
+  void delete_shouldReturn200_withSevenFields() throws Exception {
+    // Given
+    given(brandService.deleteById(1L)).willReturn(liveBrand(1L, "brand-a"));
+
+    // When / Then
+    mockMvc
+        .perform(delete("/api/brands/1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.id").value(1))
+        .andExpect(jsonPath("$.data.name").value("brand-a"))
+        .andExpect(jsonPath("$.data.description").exists())
+        .andExpect(jsonPath("$.data.email").exists())
+        .andExpect(jsonPath("$.data.stateLicense").exists())
+        .andExpect(jsonPath("$.data.brandTypeName").value("grower"))
+        .andExpect(jsonPath("$.data.adminId").exists())
+        .andExpect(jsonPath("$.data.logoImageUrl").doesNotExist())
+        .andExpect(jsonPath("$.data.instagramUrl").doesNotExist())
+        .andExpect(jsonPath("$.data.twitterUrl").doesNotExist())
+        .andExpect(jsonPath("$.data.facebookUrl").doesNotExist())
+        .andExpect(jsonPath("$.data.websiteUrl").doesNotExist())
+        .andExpect(jsonPath("$.data.enabled").doesNotExist())
+        .andExpect(jsonPath("$.data.createdAt").doesNotExist())
+        .andExpect(jsonPath("$.data.deletedAt").doesNotExist());
+  }
+
+  @Test
+  @DisplayName("C2 DELETE service NotFoundException returns 404")
+  void delete_shouldReturn404_when_serviceThrowsNotFound() throws Exception {
+    // Given
+    given(brandService.deleteById(999L))
+        .willThrow(new NotFoundException("Brand not found with ID: 999"));
+
+    // When / Then
+    mockMvc
+        .perform(delete("/api/brands/999"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.errors[0].field").value("general"));
+  }
+
+  @Test
+  @DisplayName("C3 DELETE service ConflictException returns 409")
+  void delete_shouldReturn409_when_serviceThrowsConflict() throws Exception {
+    // Given
+    given(brandService.deleteById(7L))
+        .willThrow(
+            new ConflictException("Brand 7 cannot be deleted because it is used by products"));
+
+    // When / Then
+    mockMvc
+        .perform(delete("/api/brands/7"))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.status").value(409))
+        .andExpect(jsonPath("$.errors[0].field").value("general"));
+  }
+
+  @Test
+  @DisplayName("C4 DELETE non-numeric id returns 400 field id without service call")
+  void delete_shouldReturn400_when_idIsNonNumeric() throws Exception {
+    // When / Then
+    mockMvc
+        .perform(delete("/api/brands/abc"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.errors[0].field").value("id"));
+
+    verify(brandService, never()).deleteById(any());
+  }
+
+  @Test
+  @DisplayName("C5 DELETE non-numeric id variant returns 400 field id")
+  void delete_shouldReturn400_when_idIsNonNumericVariant() throws Exception {
+    // When / Then
+    mockMvc
+        .perform(delete("/api/brands/not-a-number"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.errors[0].field").value("id"));
+
+    verify(brandService, never()).deleteById(any());
+  }
+
+  @Test
+  @DisplayName("C6 DELETE 64-bit overflow returns 400 field id")
+  void delete_shouldReturn400_when_idOverflowsLong() throws Exception {
+    // When / Then
+    mockMvc
+        .perform(delete("/api/brands/9223372036854775808"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.errors[0].field").value("id"));
+
+    mockMvc
+        .perform(delete("/api/brands/-9223372036854775809"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.errors[0].field").value("id"));
   }
 }

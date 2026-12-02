@@ -174,6 +174,13 @@ Represents a cannabis product brand that manufactures or supplies products.
 - `state_license` must follow the state's license format
 - If `enabled` is not set, the brand is considered disabled
 - Social media URLs should match their respective domain patterns
+- A brand cannot be retired while a live (non-deleted) product references it; the
+  `DELETE /api/brands/{id}` guard answers `409 Conflict` and leaves the brand unmodified.
+  Soft-deleted (withdrawn) products never block retirement.
+- Retirement is a soft delete: `deleted_at` is the only retirement marker. `modified_at`
+  is additionally refreshed by the existing `@PreUpdate` audit callback (audit behaviour,
+  not a second marker). No `DELETE` statement ever targets `brands`.
+- No index exists on `products.brand_id`; the guard is a sequential scan over live products.
 
 **Relationships:**
 - `brand_type_id`: Many-to-one relationship with **Brand Types** — a brand belongs to one brand type

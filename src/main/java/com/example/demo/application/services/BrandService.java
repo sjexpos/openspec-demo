@@ -17,6 +17,7 @@
 
 package com.example.demo.application.services;
 
+import com.example.demo.application.exceptions.ConflictException;
 import com.example.demo.application.exceptions.NotFoundException;
 import com.example.demo.domain.models.brand.Brand;
 import java.util.Optional;
@@ -56,4 +57,17 @@ public interface BrandService {
       Integer adminId,
       Boolean enabled)
       throws NotFoundException;
+
+  /**
+   * Retires a brand by soft delete.
+   *
+   * @param id brand identifier
+   * @return the retired brand
+   * @throws NotFoundException when no brand exists with the id or it was already retired
+   * @throws ConflictException when a live product still references the brand
+   * @implNote Overlapping duplicate DELETEs are not arbitrated: two requests that each resolve
+   *     the brand before either retirement commits may both return 200. Only a retry whose
+   *     resolution begins after a previous retirement committed is guaranteed 404.
+   */
+  Brand deleteById(Long id) throws NotFoundException, ConflictException;
 }

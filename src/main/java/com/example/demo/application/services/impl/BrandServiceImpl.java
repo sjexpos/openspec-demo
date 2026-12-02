@@ -17,12 +17,15 @@
 
 package com.example.demo.application.services.impl;
 
+import com.example.demo.application.exceptions.ConflictException;
 import com.example.demo.application.exceptions.NotFoundException;
 import com.example.demo.application.services.BrandService;
 import com.example.demo.domain.models.brand.Brand;
 import com.example.demo.domain.models.brand.BrandType;
 import com.example.demo.domain.repositories.BrandRepository;
 import com.example.demo.domain.repositories.BrandTypeRepository;
+import com.example.demo.domain.repositories.ProductRepository;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -35,11 +38,15 @@ public class BrandServiceImpl implements BrandService {
 
   private final BrandRepository brandRepository;
   private final BrandTypeRepository brandTypeRepository;
+  private final ProductRepository productRepository;
 
   public BrandServiceImpl(
-      BrandRepository brandRepository, BrandTypeRepository brandTypeRepository) {
+      BrandRepository brandRepository,
+      BrandTypeRepository brandTypeRepository,
+      ProductRepository productRepository) {
     this.brandRepository = brandRepository;
     this.brandTypeRepository = brandTypeRepository;
+    this.productRepository = productRepository;
   }
 
   @Override
@@ -148,6 +155,35 @@ public class BrandServiceImpl implements BrandService {
     if (enabled != null) {
       brand.setEnabled(enabled);
     }
+    return this.brandRepository.save(brand);
+  }
+
+  @Override
+  @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
+  public Brand deleteById(Long id) throws NotFoundException, ConflictException {
+    // 1. Resolve first: 404 always wins over 409 (spec ordering).
+    Brand brand =
+        this.brandRepository
+            .findById(id)
+            .filter(candidate -> candidate.getDeletedAt() == null)
+            .orElseThrow(
+                () -> {
+                  log.warn("Brand not found with ID: {}", id);
+                  return new NotFoundException("Brand not found with ID: " + id);
+                });
+
+    // 2. Referential guard: a brand still used by live products cannot be retired.
+    if (this.productRepository.existsByBrandId(id)) {
+      log.warn("Rejected brand deletion: brand {} is used by products", id);
+      throw new ConflictException(
+          "Brand " + id + " cannot be deleted because it is used by products");
+    }
+
+    // 3. Soft delete: mark, never remove. @PreUpdate also refreshes modified_at.
+    //    No @Version check and no conditional UPDATE: overlapping duplicate DELETEs
+    //    may both succeed (D-11). A retry that starts after this commit sees
+    //    deletedAt set at step 1 and returns 404.
+    brand.setDeletedAt(LocalDateTime.now());
     return this.brandRepository.save(brand);
   }
 }

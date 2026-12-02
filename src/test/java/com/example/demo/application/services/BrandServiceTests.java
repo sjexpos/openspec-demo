@@ -27,7 +27,9 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
+import com.example.demo.application.exceptions.ConflictException;
 import com.example.demo.application.exceptions.NotFoundException;
 import com.example.demo.domain.models.brand.Brand;
 import com.example.demo.domain.models.brand.BrandType;
@@ -335,5 +337,76 @@ class BrandServiceTests extends ServiceTest {
 
     // Then
     assertEquals(Boolean.FALSE, result.getEnabled());
+  }
+
+  @Test
+  @DisplayName("U1 delete happy path sets deletedAt, saves once and never deletes")
+  void deleteById_shouldSoftDelete_when_liveBrandWithoutLiveProducts() {
+    // Given
+    Brand brand = liveBrand(1L, "brand");
+    given(brandRepository.findById(1L)).willReturn(Optional.of(brand));
+    given(productRepository.existsByBrandId(1L)).willReturn(false);
+    given(brandRepository.save(any(Brand.class))).willAnswer(inv -> inv.getArgument(0));
+
+    // When
+    Brand result = brandService.deleteById(1L);
+
+    // Then
+    assertNotNull(result.getDeletedAt());
+    assertEquals(brand, result);
+    then(brandRepository).should(times(1)).save(brand);
+    verify(brandRepository, never()).delete(any(Brand.class));
+    verify(brandRepository, never()).deleteById(any());
+  }
+
+  @Test
+  @DisplayName("U2 delete unknown id throws NotFoundException with ProductRepository never queried")
+  void deleteById_shouldThrowNotFound_when_unknownId() {
+    // Given
+    given(brandRepository.findById(77L)).willReturn(Optional.empty());
+
+    // When / Then
+    assertThrows(NotFoundException.class, () -> brandService.deleteById(77L));
+
+    then(productRepository).shouldHaveNoInteractions();
+    then(brandRepository).should(never()).save(any(Brand.class));
+  }
+
+  @Test
+  @DisplayName("U3 delete already-deleted brand throws NotFoundException")
+  void deleteById_shouldThrowNotFound_when_alreadyDeleted() {
+    // Given
+    given(brandRepository.findById(2L)).willReturn(Optional.empty());
+
+    // When / Then
+    assertThrows(NotFoundException.class, () -> brandService.deleteById(2L));
+
+    then(brandRepository).should(never()).save(any(Brand.class));
+  }
+
+  @Test
+  @DisplayName("U4 delete guard true throws ConflictException with save never called")
+  void deleteById_shouldThrowConflict_when_liveProductReferencesBrand() {
+    // Given
+    Brand brand = liveBrand(3L, "brand");
+    given(brandRepository.findById(3L)).willReturn(Optional.of(brand));
+    given(productRepository.existsByBrandId(3L)).willReturn(true);
+
+    // When / Then
+    ConflictException ex = assertThrows(ConflictException.class, () -> brandService.deleteById(3L));
+    assertTrue(ex.getMessage().contains("3"));
+    then(brandRepository).should(never()).save(any(Brand.class));
+  }
+
+  @Test
+  @DisplayName("U5 resolution precedes guard: missing brand yields NotFound even when guard fails")
+  void deleteById_shouldThrowNotFound_when_missingEvenIfGuardWouldFail() {
+    // Given
+    given(brandRepository.findById(99L)).willReturn(Optional.empty());
+
+    // When / Then
+    assertThrows(NotFoundException.class, () -> brandService.deleteById(99L));
+
+    then(productRepository).shouldHaveNoInteractions();
   }
 }

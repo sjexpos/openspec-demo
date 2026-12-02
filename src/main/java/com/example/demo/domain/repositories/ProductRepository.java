@@ -27,4 +27,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
   // Derived query relying on Product's @SQLRestriction("deleted_at IS NULL") (D7): answers
   // "is this OCPC used by a live product?" without repeating the predicate explicitly.
   boolean existsByOcpc(String ocpc);
+
+  // KAN-7 guard (D-5, NFR-4c): first-match existence check over live products only, relying on
+  // Product's @SQLRestriction instead of duplicating the predicate. Never a count query.
+  boolean existsByBrandId(Long brandId);
 }
