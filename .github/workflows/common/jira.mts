@@ -9,13 +9,14 @@ const JIRA_API_TOKEN = process.env.JIRA_API_TOKEN;
  * Read an issue 
  */
 export async function getIssue(key: string) {
-    const d = await jira(`/issue/${key}?fields=summary,description,reporter,labels`);
+    const d = await jira(`/issue/${key}?fields=summary,description,reporter,labels,customfield_10205`);
     return {
         key: d.key as string,
         title: (d.fields?.summary ?? "") as string,
         description: adfToText(d.fields?.description).trim(),
         reporter: (d.fields?.reporter?.displayName ?? "unknown") as string,
         labels: (d.fields?.labels ?? []) as string[],
+        customfield_10205: (d.fields?.customfield_10205 ?? 0) as number,
     };
 }
 

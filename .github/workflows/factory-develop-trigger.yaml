@@ -185,3 +185,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           opencode run --agent "$PR_AGENT" "$PR_PROMPT_CONTENT"
+      - name: Calculate cost
+        env:
+          JIRA_BASE: ${{ vars.JIRA_BASE }}
+          JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sqlite3 libsqlite3-dev
+          sqlite3 "$HOME/.local/share/opencode/opencode.db" \
+              "select sum(cost) as cost, sum(tokens_input) as tokens_input, sum(tokens_output) as tokens_output, sum(tokens_reasoning) as tokens_reasoning, sum(tokens_cache_read) as tokens_cache_read, sum(tokens_cache_write) as tokens_cache_write from session;" -json \
+            | node .github/workflows/cost2jira.mts "${{ inputs.jira_ticket }}"
