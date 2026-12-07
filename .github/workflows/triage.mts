@@ -1,4 +1,6 @@
 import { Laya } from "@receptron/laya";
+import type { Question, SystemOneResult } from "@receptron/laya";
+import { askJev } from "./common/jev.mts";
 import { layaLoadOnProgress } from "./common/utils.mts";
 import { getIssue, updateIssue, transitionTo, addIssueComment } from "./common/jira.mts";
 import { TICKET_QUESTIONS } from "./common/questions.mts";
@@ -13,10 +15,8 @@ if (!keys.length) {
     console.error("Uso: npm run triage -- KAN-130 [KAN-131 ...]"); process.exit(1); 
 }
 
-export async function classifyTicket(laya: Laya, key: string, title: string, description: string, reporter = "unknown"): Promise<string> {
-    const r = await laya.systemOne({ title, description, reporter }, TICKET_QUESTIONS);
-    console.log("Result: ", JSON.stringify(r, null, 2));
-    const { category, priority, needs_human } = r.answers;
+export async function classifyTicket<Q extends Record<string, Question>>(key: string, title: string, description: string, result: Promise<SystemOneResult<Q>>, reportTitle: string) {
+    const { category, priority, needs_human } = result.answers;
     let fields: Record<string, unknown> = {};
     let labels: string[] = [];
     if (category.probabilities[category.choice] > 0.5 && category.answer_confidence > 0.7) {
@@ -32,12 +32,12 @@ export async function classifyTicket(laya: Laya, key: string, title: string, des
     if (needs_human.answer_confidence > 0.7 && needs_human.noul < 0.1) {
         nextIssueState = JIRA_STATE.triaged;
     }
-    const comment = `## Laya triage \n\n` +
+    const comment = `## ${reportTitle} \n\n` +
                   `| answer | choice | probability | confidence | \n` +
                   `|---|---|---|---| \n` +
-                  `| category | ${category.choice} | ${category.probabilities[category.choice]} | ${category.answer_confidence} | \n` +
-                  `| priority | ${priority.choice} | ${priority.probabilities[priority.choice]} | ${priority.answer_confidence} | \n` +
-                  `| needs_human |  | ${needs_human.noul} | ${needs_human.answer_confidence} | \n`
+                  `| category | ${category.choice} | ${category.probabilities[category.choice]} | ${category?.confidence}/${category?.answer_confidence} | \n` +
+                  `| priority | ${priority.choice} | ${priority.probabilities[priority.choice]} | ${priority?.confidence}/${priority?.answer_confidence} | \n` +
+                  `| needs_human |  | ${needs_human.noul} | ${needs_human?.confidence}/${needs_human?.answer_confidence} | \n`
     const adfComment = markdownToAdf(comment)
     await addIssueComment(key, adfComment)
     return nextIssueState;
@@ -53,8 +53,20 @@ console.log("Asking Laya ...                                   ");
 const results = await Promise.all(keys.map(async (key: string) => {
     const issue = await getIssue(key);
     await transitionTo(key, JIRA_STATE.started)
-    const c = await classifyTicket(laya, issue.key, issue.title, issue.description, issue.reporter);
-    await transitionTo(key, c)
+
+    const title = issue.title;
+    const description = issue.description;
+    const reporter = issue.reporter;
+    
+    const resultLaya = await laya.systemOne({ title, description, reporter }, TICKET_QUESTIONS);
+    console.log("Laya result: ", JSON.stringify(resultLaya, null, 2));
+    const c1 = await classifyTicket(issue.key, issue.title, issue.description, resultLaya, "Laya triage");
+
+    const resultJev = await askJev({ title, description, reporter }, TICKET_QUESTIONS);
+    console.log("Jev result: ", JSON.stringify(resultJev, null, 2));
+    const c2 = await classifyTicket(issue.key, issue.title, issue.description, resultJev, "Jev triage");
+
+    await transitionTo(key, c1)
     return { key, title: issue.title };
 }));
 
