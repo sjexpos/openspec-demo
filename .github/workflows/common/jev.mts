@@ -6,12 +6,15 @@ const TYPESAFE_API_KEY = process.env.TYPESAFE_API_KEY;
 
 export async function askJev<Q extends Record<string, Question>>(state: unknown, questions: Q): Promise<SystemOneResult<Q>> {
     const apiKey = TYPESAFE_API_KEY;
-    if (!apiKey) throw new Error("Falta TYPESAFE_API_KEY en .env");
-
+    let headers: HeadersInit = {};
+    if (apiKey && apiKey != "") {
+        headers.Authorization = `Bearer ${apiKey}`;
+    }
+    headers["Content-Type"] = "application/json";
     const t0 = performance.now();
     const res = await fetch(`${TYPESAFE_BASE}/v1/systemone`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        headers: headers,
         body: JSON.stringify({ model: JEV_MODEL, state, questions }),
     });
     if (!res.ok) throw new Error(`Jev ${res.status}: ${await res.text()}`);

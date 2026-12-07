@@ -43,6 +43,8 @@ jobs:
           JIRA_BASE: ${{ vars.JIRA_BASE }}
           JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          TYPESAFE_BASE: "https://opencode.ai/inference/systemone"
+          JEV_MODEL: "jev-1.13-free"
         run: node .github/workflows/triage.mts "${{ inputs.jira_ticket }}"
 
   # run-triage-agent:
