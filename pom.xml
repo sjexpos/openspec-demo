@@ -72,6 +72,7 @@
         <surefire.skip>false</surefire.skip>
         <failsafe.skip>false</failsafe.skip>
         <pitest.skip>true</pitest.skip>
+        <argLine></argLine>
 
         <server.port>8080</server.port>
         <db.host>localhost</db.host>
@@ -556,16 +557,65 @@
                 </configuration>
                 <executions>
                     <execution>
-                        <id>jacoco-initialize</id>
+                        <id>pre-unit-tests</id>
                         <goals>
                             <goal>prepare-agent</goal>
                         </goals>
                     </execution>
                     <execution>
-                        <id>jacoco-initialize-integration</id>
+                        <id>post-unit-test</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.reporting.outputDirectory}/jacoco</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>pre-integration-tests</id>
                         <goals>
                             <goal>prepare-agent-integration</goal>
                         </goals>
+                    </execution>
+                    <execution>
+                        <id>post-integration-tests</id>
+                        <phase>post-integration-test</phase>
+                        <goals>
+                            <goal>report-integration</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.reporting.outputDirectory}/jacoco-it</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>merge</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>merge</goal>
+                        </goals>
+                        <configuration>
+                            <fileSets>
+                            <fileSet implementation="org.apache.maven.shared.model.fileset.FileSet">
+                                <directory>${project.basedir}</directory>
+                                <includes>
+                                <include>**/*.exec</include>
+                                </includes>
+                            </fileSet>
+                            </fileSets>
+                            <destFile>${project.reporting.outputDirectory}/jacoco-merged/allTest.exec</destFile>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>post-merge-report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <dataFile>${project.reporting.outputDirectory}/jacoco-merged/allTest.exec</dataFile>
+                            <outputDirectory>${project.reporting.outputDirectory}/jacoco-merged/</outputDirectory>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
@@ -588,6 +638,7 @@
                     <skip>${failsafe.skip}</skip>
                     <classesDirectory>${project.build.outputDirectory}</classesDirectory>
                     <argLine> <!-- it allows to override env vars using JUnit pioneer extension on Java 17 and later  -->
+                        @{argLine}
                         --add-opens java.base/java.util=ALL-UNNAMED
                         --add-opens java.base/java.lang=ALL-UNNAMED
                     </argLine>          
