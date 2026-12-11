@@ -44,17 +44,16 @@ public class BrandController implements BrandApi {
   @Override
   public DataResponse<List<GetAllBrandsResponse>> getAll() {
     return StreamSupport.stream(this.brandService.findAll().spliterator(), false)
-        .map(
-            brand ->
-                new GetAllBrandsResponse(
-                    brand.getId(),
-                    brand.getName(),
-                    brand.getDescription(),
-                    brand.getEmail(),
-                    brand.getStateLicense(),
-                    brand.getBrandType().getName(),
-                    brand.getLogoImageUrl(),
-                    brand.getEnabled()))
+        .map(brand ->
+            new GetAllBrandsResponse(
+                brand.getId(),
+                brand.getName(),
+                brand.getDescription(),
+                brand.getEmail(),
+                brand.getStateLicense(),
+                brand.getBrandType().getName(),
+                brand.getLogoImageUrl(),
+                brand.getEnabled()))
         .collect(Collectors.collectingAndThen(Collectors.toList(), DataResponse::new));
   }
 

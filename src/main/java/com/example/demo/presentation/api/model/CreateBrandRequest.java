@@ -33,29 +33,22 @@ import lombok.NoArgsConstructor;
 public class CreateBrandRequest {
 
   @Schema(name = "name", example = "Green Leaf Farms")
-  @NotEmpty(message = "name must not be empty")
-  private String name;
+  @NotEmpty(message = "name must not be empty") private String name;
 
   @Schema(name = "description", example = "Premium cannabis products")
-  @NotEmpty(message = "description must not be empty")
-  private String description;
+  @NotEmpty(message = "description must not be empty") private String description;
 
   @Schema(name = "email", example = "brand@yopmail.com")
-  @NotEmpty(message = "email must not be empty")
-  @Email(message = "must be a well-formed email address")
-  private String email;
+  @NotEmpty(message = "email must not be empty") @Email(message = "must be a well-formed email address") private String email;
 
   @Schema(name = "stateLicense", example = "CAL-2026-001")
-  @NotEmpty(message = "stateLicense must not be empty")
-  private String stateLicense;
+  @NotEmpty(message = "stateLicense must not be empty") private String stateLicense;
 
   @Schema(name = "brandTypeName", example = "grower")
-  @NotEmpty(message = "brandTypeName must not be empty")
-  private String brandTypeName;
+  @NotEmpty(message = "brandTypeName must not be empty") private String brandTypeName;
 
   @Schema(name = "logoImageUrl", example = "https://example.com/logo.png")
-  @NotEmpty(message = "logoImageUrl must not be empty")
-  private String logoImageUrl;
+  @NotEmpty(message = "logoImageUrl must not be empty") private String logoImageUrl;
 
   @Schema(name = "instagramUrl", example = "https://instagram.com/greenleaf")
   private String instagramUrl;

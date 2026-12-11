@@ -231,10 +231,8 @@ class S3BlobStorageAdapterTests {
     // Act + Assert
     assertThatThrownBy(() -> adapter.remove(Set.of(failedKey, okKey)))
         .isInstanceOf(BlobStorageException.class)
-        .satisfies(
-            thrown ->
-                assertThat(((BlobStorageException) thrown).getFailedKeys())
-                    .containsExactly(failedKey));
+        .satisfies(thrown ->
+            assertThat(((BlobStorageException) thrown).getFailedKeys()).containsExactly(failedKey));
   }
 
   @Test

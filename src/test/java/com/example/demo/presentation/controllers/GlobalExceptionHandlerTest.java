@@ -56,11 +56,9 @@ class GlobalExceptionHandlerTest {
   static class TestRequest {
     @NotNull(message = "name must not be empty") private String name;
 
-    @NotEmpty(message = "enumeration must not be empty")
-    private String enumeration;
+    @NotEmpty(message = "enumeration must not be empty") private String enumeration;
 
-    @Email
-    @NotNull(message = "email must not be empty") private String email;
+    @Email @NotNull(message = "email must not be empty") private String email;
   }
 
   @RestController
