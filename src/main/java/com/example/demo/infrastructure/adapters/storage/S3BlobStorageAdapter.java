@@ -90,9 +90,8 @@ public class S3BlobStorageAdapter implements BlobStorage {
     if (keys.isEmpty()) {
       return;
     }
-    keys.forEach(
-        key ->
-            Assert.isTrue(BlobType.isCanonicalKey(key), "Key is not a managed blob key: " + key));
+    keys.forEach(key ->
+        Assert.isTrue(BlobType.isCanonicalKey(key), "Key is not a managed blob key: " + key));
     List<String> pending = new ArrayList<>(keys);
     try {
       for (int from = 0; from < pending.size(); from += MAX_KEYS_PER_DELETE_REQUEST) {

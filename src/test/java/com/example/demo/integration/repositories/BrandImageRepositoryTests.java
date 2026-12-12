@@ -103,16 +103,15 @@ class BrandImageRepositoryTests extends RepositoryTest {
     Brand brand = persistedBrand();
 
     // Act + Assert
-    assertThatThrownBy(
-            () ->
-                this.entityManager
-                    .getEntityManager()
-                    .createNativeQuery(
-                        "INSERT INTO brand_images (brand_id, image_key, status, created_at)"
-                            + " VALUES (:brandId, :imageKey, 'ARCHIVED', now())")
-                    .setParameter("brandId", brand.getId())
-                    .setParameter("imageKey", canonicalKey("9f2a4c1ed3b74e8fa1c6b0d2e5f7a913"))
-                    .executeUpdate())
+    assertThatThrownBy(() ->
+            this.entityManager
+                .getEntityManager()
+                .createNativeQuery(
+                    "INSERT INTO brand_images (brand_id, image_key, status, created_at)"
+                        + " VALUES (:brandId, :imageKey, 'ARCHIVED', now())")
+                .setParameter("brandId", brand.getId())
+                .setParameter("imageKey", canonicalKey("9f2a4c1ed3b74e8fa1c6b0d2e5f7a913"))
+                .executeUpdate())
         .isInstanceOf(Exception.class);
   }
 
@@ -124,10 +123,9 @@ class BrandImageRepositoryTests extends RepositoryTest {
         BrandImage.pending(brand, canonicalKey("9f2a4c1ed3b74e8fa1c6b0d2e5f7a913")));
 
     // Act + Assert
-    assertThatThrownBy(
-            () ->
-                brandImageRepository.saveAndFlush(
-                    BrandImage.pending(brand, canonicalKey("9f2a4c1ed3b74e8fa1c6b0d2e5f7a913"))))
+    assertThatThrownBy(() ->
+            brandImageRepository.saveAndFlush(
+                BrandImage.pending(brand, canonicalKey("9f2a4c1ed3b74e8fa1c6b0d2e5f7a913"))))
         .isInstanceOf(DataIntegrityViolationException.class);
   }
 
@@ -137,11 +135,9 @@ class BrandImageRepositoryTests extends RepositoryTest {
     Brand ghostBrand = Brand.builder().id(999999L).name("Ghost brand").build();
 
     // Act + Assert
-    assertThatThrownBy(
-            () ->
-                brandImageRepository.saveAndFlush(
-                    BrandImage.pending(
-                        ghostBrand, canonicalKey("9f2a4c1ed3b74e8fa1c6b0d2e5f7a913"))))
+    assertThatThrownBy(() ->
+            brandImageRepository.saveAndFlush(
+                BrandImage.pending(ghostBrand, canonicalKey("9f2a4c1ed3b74e8fa1c6b0d2e5f7a913"))))
         .isInstanceOf(DataIntegrityViolationException.class);
   }
 

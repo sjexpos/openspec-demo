@@ -179,16 +179,12 @@ class BrandImageTests {
     // Act
     boolean hasPublicSetStatus =
         Arrays.stream(BrandImage.class.getMethods())
-            .anyMatch(
-                method ->
-                    method.getName().equals("setStatus")
-                        && Modifier.isPublic(method.getModifiers()));
+            .anyMatch(method ->
+                method.getName().equals("setStatus") && Modifier.isPublic(method.getModifiers()));
     boolean hasPublicSetImageKey =
         Arrays.stream(BrandImage.class.getMethods())
-            .anyMatch(
-                method ->
-                    method.getName().equals("setImageKey")
-                        && Modifier.isPublic(method.getModifiers()));
+            .anyMatch(method ->
+                method.getName().equals("setImageKey") && Modifier.isPublic(method.getModifiers()));
 
     // Assert
     assertThat(hasPublicSetStatus).isFalse();
