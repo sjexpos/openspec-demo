@@ -1,4 +1,4 @@
-name: Factory - Develop Jira Ticket
+name: Factory - ⚙️ Develop Jira Ticket
 run-name: "Factory - Develop Jira Ticket ${{ inputs.jira_ticket }}"
 on:
   workflow_dispatch:
@@ -7,6 +7,14 @@ on:
         description: "Jira ticket key (e.g. PROJ-123)"
         required: true
         type: string
+      JAVA_DIST:
+        type: string
+        required: false
+        default: 'corretto'
+      JAVA_VERSION:
+        type: string
+        required: false
+        default: '25'
 permissions:
   contents: read
 
@@ -155,11 +163,11 @@ jobs:
           sudo apt-get install -y postgresql-client
       - uses: actions/setup-java@v5.6.0
         with:
-          java-version: '21'
-          distribution: 'temurin'
+          java-version: '${{ inputs.JAVA_VERSION }}'
+          distribution: '${{ inputs.JAVA_DIST }}'
           cache: maven
           cache-dependency-path: pom.xml
-      - name: Run OpenCode with SDD orchestrator agent
+      - name: 🤖 Run OpenCode with SDD orchestrator agent
         env:
           JIRA_BASE: ${{ vars.JIRA_BASE }}
           JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}
@@ -173,7 +181,7 @@ jobs:
       - name: List all local changes
         run: |
           git status
-      - name: Run OpenCode to create pull request
+      - name: 🤖 Run OpenCode to create pull request
         env:
           JIRA_BASE: ${{ vars.JIRA_BASE }}
           JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}
