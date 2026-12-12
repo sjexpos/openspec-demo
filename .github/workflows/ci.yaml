@@ -5,7 +5,7 @@ on:
 
 jobs:
   ci:
-    name: ''
+    name: '🛠️'
     uses: ./.github/workflows/wf-ci.yaml
     secrets: inherit
     with:

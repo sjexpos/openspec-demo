@@ -12,9 +12,7 @@ LABEL EMAIL='sjexpos@gmail.com'
 # ENV DATABASE_USER        <postgres username>
 # ENV DATABASE_PASSWORD    <postgres password>
 
-ADD target/*.jar /opt/openspec-demo.jar
-
-RUN bash -c 'touch /opt/openspec-demo.jar'
+ADD target/openspec-demo*.jar /opt/openspec-demo.jar
 
 RUN echo "#!/usr/bin/env bash" > /opt/entrypoint.sh && \
     echo "" >> /opt/entrypoint.sh && \
