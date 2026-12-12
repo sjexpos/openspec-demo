@@ -1,4 +1,4 @@
-FROM amazoncorretto:21-al2-jdk
+FROM amazoncorretto:25-alpine-jdk
 LABEL AUTHOR='Sergio Exposito'
 LABEL EMAIL='sjexpos@gmail.com'
 

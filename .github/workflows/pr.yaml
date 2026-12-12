@@ -45,6 +45,8 @@ jobs:
       SONAR_PROJECT_NAME: Openspec Demo
       DOCKER_IMAGES: '["sjexpossdd/openspec-demo"]'
       DEFAULT_BRANCH: main
+      JAVA_DIST: 'corretto'
+      JAVA_VERSION: '25'
 
   cleanup-pr-images:
     name: 🧹 Cleanup PR docker images
