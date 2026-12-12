@@ -322,7 +322,7 @@ class S3BlobStorageAdapterTests {
   private static Set<String> canonicalKeys(int count, int offset) {
     Set<String> keys = new LinkedHashSet<>();
     for (int index = offset; index < offset + count; index++) {
-      keys.add(BlobType.PRODUCT_IMAGE.prefix() + String.format("%032x", index));
+      keys.add(BlobType.PRODUCT_IMAGE.prefix() + "%032x".formatted(index));
     }
     return keys;
   }
