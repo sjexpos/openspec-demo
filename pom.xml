@@ -489,7 +489,7 @@
                 <executions>
                     <execution>
                         <id>run-spotbugs</id>
-                        <phase>process-resources</phase>
+                        <phase>test</phase>
                         <goals>
                             <goal>check</goal>
                         </goals>
