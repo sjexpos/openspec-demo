@@ -14,7 +14,7 @@ LABEL EMAIL='sjexpos@gmail.com'
 
 ADD target/openspec-demo*.jar /opt/openspec-demo.jar
 
-RUN echo "#!/usr/bin/env bash" > /opt/entrypoint.sh && \
+RUN echo "#!/bin/sh" > /opt/entrypoint.sh && \
     echo "" >> /opt/entrypoint.sh && \
     echo "echo \"===============================================\" " >> /opt/entrypoint.sh && \
     echo "echo \"JAVA_XMS: \$JAVA_XMS \" " >> /opt/entrypoint.sh && \

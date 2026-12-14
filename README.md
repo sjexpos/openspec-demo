@@ -53,7 +53,7 @@ The system follows **Domain-Driven Design (DDD)** principles with a clean, layer
 ### 🛠️ Technologies
 
 #### Backend
-- **Java 21** - Server-side runtime and type safety
+- **Java 25** - Server-side runtime and type safety
 - **SpringBoot** - Web and application framework for REST API
 - **Hibernate ORM** - Type-safe database client 
 - **Flyway** - database script migrations
@@ -141,6 +141,14 @@ openspec-demo/
 |       ├── site.xml                      # site maven plugin configuration
 |       └── sonar-report.groovy           # Groovy script to add sonar report in site generation
 │
+├── 📁 compose/                           # Docker compose scripts
+|   ├── docker-compose-sonar-init.sh      # Sonar container initialization
+|   ├── docker-compose.yml                # Services containerization
+|   ├── localstack-resources.yml          # AWS Cloud Formation stack with resource for development
+|   ├── postgres-database.sql             # SQL script to create tables
+|   ├── postgres-users.sql                # SQL script to create users
+|   └── wait-for-it.sh                    # Helper script to wait for a service is running
+│
 ├── 📁 docs/                              # Project documentation
 |   ├── backend-standards.md              # All backend rules to apply when a feature is developed
 │   ├── data-model.md                     # Data model and entity documentation
@@ -150,39 +158,30 @@ openspec-demo/
 |
 ├── 📁 openspec/                          # OpenSpec structure
 |   ├── 📁 schemas
-|   |   └── be-user-story                     # Custom OpenSpec schema (support for extended testing tasks)
+|   |   └── be-user-story                 # Custom OpenSpec schema (support for extended testing tasks)
 |   ├── 📁 changes                        # OpenSpec historical specifications
 |   └── config.yaml                       # OpenSpec configuration file 
 │
 ├── 📁 .agents/                           # Reusable agentic artifacts
-|   ├── 📁 agents                         # Extra agents definitions
-|   ├── 📁 claude
-|   |   ├── 📁 commands                   # OpenSpec improved commands to be replaced by symlink in subfolder commands in Claude Code configuration (.claude/commands)
-|   |   └── 📁 skills                     # OpenSpec improved skills to be replaced by symlink in subfolder skills in Claude Code configuration (.claude/skills)
-|   ├── 📁 opencode
-|   |   ├── 📁 commands                   # OpenSpec improved commands to be replaced by symlink in subfolder commands in Opencode configuration (.opencode/commands)
-|   |   ├── 📁 skills                     # OpenSpec improved skills to be replaced by symlink in subfolder skills in Opencode configuration (.opencode/commands)
-|   |   └── opencode.json                     # Opencode configuration file
-|   ├── 📁 openspec
-|   ├── 📁 prompts                        # Agent prompts to be used in SDD agentic flow
-|   |   ├── 📁 opsx                       # Subagent to be triggered by opsx-orchestrator when it wants to run each OpenSpec step
-|   |   ├── code-review.md                # Subagent to be triggered by opsx-orchestrator when it wants to run a code review
-|   |   └── opsx-orchestrator.md          # Main agent to orchestrate OpenSpec flow. It can run step by step or full automatic
-|   ├── 📁 skills                         # All available skills in the project
+|   └── 📁 skills                         # All available skills in the project
 │
 ├── 📁 .opencode/                         # Opencode project configuration
-|   ├── 📁 agents                         # symlink to `.agents/agents`
-|   ├── 📁 commands                       # Openspec commands and symlinks to `.agents/opencode/commands`
-|   ├── 📁 skills                         # Openspec skills and symlinks to `.agents/opencode/skills`
-|   └── opencode.json                     # symlink to .agents/opencode/opencode.json
+|   ├── 📁 commands                       # Openspec commands (symlinks to `./openspec/commands`)
+|   ├── 📁 openspec                       # Agents, commands and skills to support Agentic Spec Driven Development
+|   ├── 📁 skills                         # Openspec skills (symlinks to `./openspec/skills`)
+|   └── opencode.json                     # OpenCode configuration (symlink to `./openspec/opencode.json`)
+│
+├── 📁 .claude/                           # Claude project configuration
+|   ├── 📁 agents                         # Openspec agents (symlinks to `./openspec/agents`)
+|   ├── 📁 commands                       # Openspec commands (symlinks to `./openspec/commands`)
+|   ├── 📁 openspec                       # Agents, commands and skills to support Agentic Spec Driven Development
+|   └── 📁 skills                         # Openspec skills (symlinks to `./openspec/skills`)
 │
 ├── AGENTS.md                             # Agent agnostic instructions file
 ├── CLAUDE.md                             # Claude Code instructions file
 ├── .coderabbit.yaml                      # Coderabbit code review configuration for Github
-├── docker-compose.yml                    # Services containerization
-├── docker-compose-pg-init.sh             # PostgreSQL container initialization
-├── docker-compose-sonar-init.sh          # Sonar container initialization
 ├── Dockerfile                            # Containerization for this application
+├── Makefile                              # Make configuration with goals for common tasks
 ├── LICENSE                               # License file
 ├── license-header.txt                    # Header to use in all java source files
 ├── pom.xml                               # Apache Maven configuration file
