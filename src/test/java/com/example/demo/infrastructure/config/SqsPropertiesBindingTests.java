@@ -52,16 +52,15 @@ class SqsPropertiesBindingTests {
             "spring.cloud.aws.sqs.listener.auto-startup=false");
 
     // Act + Assert
-    configured.run(
-        context -> {
-          SqsProperties properties = context.getBean(SqsProperties.class);
-          assertThat(properties.getListener().getMaxConcurrentMessages()).isEqualTo(2);
-          assertThat(properties.getListener().getMaxMessagesPerPoll()).isEqualTo(10);
-          assertThat(properties.getListener().getPollTimeout()).isEqualTo(Duration.ofSeconds(5));
-          assertThat(properties.getListener().getMaxDelayBetweenPolls())
-              .isEqualTo(Duration.ofSeconds(2));
-          assertThat(properties.getListener().getAutoStartup()).isFalse();
-        });
+    configured.run(context -> {
+      SqsProperties properties = context.getBean(SqsProperties.class);
+      assertThat(properties.getListener().getMaxConcurrentMessages()).isEqualTo(2);
+      assertThat(properties.getListener().getMaxMessagesPerPoll()).isEqualTo(10);
+      assertThat(properties.getListener().getPollTimeout()).isEqualTo(Duration.ofSeconds(5));
+      assertThat(properties.getListener().getMaxDelayBetweenPolls())
+          .isEqualTo(Duration.ofSeconds(2));
+      assertThat(properties.getListener().getAutoStartup()).isFalse();
+    });
   }
 
   @Test
@@ -71,15 +70,12 @@ class SqsPropertiesBindingTests {
         runner.withPropertyValues("spring.cloud.aws.region.static=us-east-1");
 
     // Act + Assert: the SDK default chain resolves credentials, never static config
-    configured.run(
-        context -> {
-          assertThat(
-                  context.getEnvironment().getProperty("spring.cloud.aws.credentials.access-key"))
-              .isNull();
-          assertThat(
-                  context.getEnvironment().getProperty("spring.cloud.aws.credentials.secret-key"))
-              .isNull();
-        });
+    configured.run(context -> {
+      assertThat(context.getEnvironment().getProperty("spring.cloud.aws.credentials.access-key"))
+          .isNull();
+      assertThat(context.getEnvironment().getProperty("spring.cloud.aws.credentials.secret-key"))
+          .isNull();
+    });
   }
 
   @Test
@@ -87,10 +83,9 @@ class SqsPropertiesBindingTests {
     // Arrange: observation flag not set at all
 
     // Act + Assert: effective contract is disabled (library default is false)
-    runner.run(
-        context -> {
-          SqsProperties properties = context.getBean(SqsProperties.class);
-          assertThat(Boolean.TRUE.equals(properties.isObservationEnabled())).isFalse();
-        });
+    runner.run(context -> {
+      SqsProperties properties = context.getBean(SqsProperties.class);
+      assertThat(Boolean.TRUE.equals(properties.isObservationEnabled())).isFalse();
+    });
   }
 }

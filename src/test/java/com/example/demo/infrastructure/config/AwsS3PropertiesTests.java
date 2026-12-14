@@ -44,12 +44,11 @@ class AwsS3PropertiesTests {
         runner.withPropertyValues("aws.s3.bucket=testing-assets", "aws.s3.presign-ttl=PT15M");
 
     // Act + Assert
-    configured.run(
-        context -> {
-          AwsS3Properties properties = context.getBean(AwsS3Properties.class);
-          assertThat(properties.bucket()).isEqualTo("testing-assets");
-          assertThat(properties.presignTtl()).isEqualTo(Duration.ofMinutes(15));
-        });
+    configured.run(context -> {
+      AwsS3Properties properties = context.getBean(AwsS3Properties.class);
+      assertThat(properties.bucket()).isEqualTo("testing-assets");
+      assertThat(properties.presignTtl()).isEqualTo(Duration.ofMinutes(15));
+    });
   }
 
   @Test
@@ -60,12 +59,11 @@ class AwsS3PropertiesTests {
             "aws.region=eu-west-1", "aws.s3.bucket=testing-assets", "aws.s3.presign-ttl=PT15M");
 
     // Act + Assert: slim record binds fine, legacy region drives nothing
-    configured.run(
-        context -> {
-          AwsS3Properties properties = context.getBean(AwsS3Properties.class);
-          assertThat(properties.bucket()).isEqualTo("testing-assets");
-          assertThat(properties.presignTtl()).isEqualTo(Duration.ofMinutes(15));
-        });
+    configured.run(context -> {
+      AwsS3Properties properties = context.getBean(AwsS3Properties.class);
+      assertThat(properties.bucket()).isEqualTo("testing-assets");
+      assertThat(properties.presignTtl()).isEqualTo(Duration.ofMinutes(15));
+    });
   }
 
   @Test
@@ -78,11 +76,10 @@ class AwsS3PropertiesTests {
             "aws.s3.presign-ttl=PT15M");
 
     // Act + Assert
-    configured.run(
-        context -> {
-          S3Properties properties = context.getBean(S3Properties.class);
-          assertThat(properties.getEndpoint()).isEqualTo(URI.create("http://localhost:4566"));
-        });
+    configured.run(context -> {
+      S3Properties properties = context.getBean(S3Properties.class);
+      assertThat(properties.getEndpoint()).isEqualTo(URI.create("http://localhost:4566"));
+    });
   }
 
   @Test
@@ -95,11 +92,10 @@ class AwsS3PropertiesTests {
             "aws.s3.presign-ttl=PT15M");
 
     // Act + Assert
-    configured.run(
-        context -> {
-          S3Properties properties = context.getBean(S3Properties.class);
-          assertThat(properties.getEndpoint()).isNull();
-        });
+    configured.run(context -> {
+      S3Properties properties = context.getBean(S3Properties.class);
+      assertThat(properties.getEndpoint()).isNull();
+    });
   }
 
   @Test
@@ -109,9 +105,8 @@ class AwsS3PropertiesTests {
         runner.withPropertyValues("aws.s3.bucket=", "aws.s3.presign-ttl=PT15M");
 
     // Act + Assert
-    configured.run(
-        context -> {
-          assertThat(context.getStartupFailure()).isNotNull().hasStackTraceContaining("bucket");
-        });
+    configured.run(context -> {
+      assertThat(context.getStartupFailure()).isNotNull().hasStackTraceContaining("bucket");
+    });
   }
 }

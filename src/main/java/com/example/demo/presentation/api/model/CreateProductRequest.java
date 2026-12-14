@@ -39,14 +39,10 @@ import lombok.NoArgsConstructor;
 public class CreateProductRequest {
 
   @Schema(name = "ocpc", example = "OCPC-12345")
-  @NotBlank(message = "ocpc must not be blank")
-  @Size(max = 64, message = "ocpc must not exceed 64 characters")
-  private String ocpc;
+  @NotBlank(message = "ocpc must not be blank") @Size(max = 64, message = "ocpc must not exceed 64 characters") private String ocpc;
 
   @Schema(name = "title", example = "Blue Dream 1g Pre-Roll")
-  @NotBlank(message = "title must not be blank")
-  @Size(max = 255, message = "title must not exceed 255 characters")
-  private String title;
+  @NotBlank(message = "title must not be blank") @Size(max = 255, message = "title must not exceed 255 characters") private String title;
 
   @Schema(name = "description", example = "A balanced hybrid pre-roll")
   private String description;
@@ -85,12 +81,10 @@ public class CreateProductRequest {
   private Boolean approved;
 
   @Schema(name = "thc", example = "18")
-  @PositiveOrZero(message = "thc must not be negative")
-  private Integer thc;
+  @PositiveOrZero(message = "thc must not be negative") private Integer thc;
 
   @Schema(name = "cbd", example = "1")
-  @PositiveOrZero(message = "cbd must not be negative")
-  private Integer cbd;
+  @PositiveOrZero(message = "cbd must not be negative") private Integer cbd;
 
   @Schema(name = "enabled", example = "true")
   private Boolean enabled;

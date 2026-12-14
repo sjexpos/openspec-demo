@@ -48,15 +48,13 @@ public class CreateDispensaryRequest {
   @Schema(
       name = "licenseStatus",
       allowableValues = {"PENDING", "APPROVED", "REJECTED"})
-  @NotEmpty(message = "licenseStatus must not be empty")
-  private String licenseStatus;
+  @NotEmpty(message = "licenseStatus must not be empty") private String licenseStatus;
 
   @Schema(name = "phone", example = " ")
   private String phone;
 
   @Schema(name = "email", example = " ")
-  @Email
-  @NotNull(message = "email must not be empty") private String email;
+  @Email @NotNull(message = "email must not be empty") private String email;
 
   @Schema(name = "instagramURL", example = " ")
   private String instagramURL;
@@ -71,8 +69,7 @@ public class CreateDispensaryRequest {
   private String websiteURL;
 
   @Schema(name = "address", example = " ", required = true)
-  @NotEmpty(message = "address must not be empty")
-  private String address;
+  @NotEmpty(message = "address must not be empty") private String address;
 
   @Schema(name = "commission", example = " ")
   private BigDecimal commission;

@@ -118,18 +118,16 @@ class SqsContainerIntegrationTests {
     // Assert: the seam listener receives the S3Event with bucket and decoded key
     verify(listener, org.mockito.Mockito.timeout(30000).times(1))
         .onAssetEvent(
-            argThat(
-                event -> {
-                  if (event.getRecords().size() != 1) {
-                    return false;
-                  }
-                  var record = event.getRecords().get(0);
-                  String decoded =
-                      URLDecoder.decode(
-                          record.getS3().getObject().getKey(), StandardCharsets.UTF_8);
-                  return s3Properties.bucket().equals(record.getS3().getBucket().getName())
-                      && OBJECT_KEY.equals(decoded);
-                }));
+            argThat(event -> {
+              if (event.getRecords().size() != 1) {
+                return false;
+              }
+              var record = event.getRecords().get(0);
+              String decoded =
+                  URLDecoder.decode(record.getS3().getObject().getKey(), StandardCharsets.UTF_8);
+              return s3Properties.bucket().equals(record.getS3().getBucket().getName())
+                  && OBJECT_KEY.equals(decoded);
+            }));
   }
 
   @Test
@@ -167,13 +165,12 @@ class SqsContainerIntegrationTests {
   private int queueDepth(String queueUrl) throws Exception {
     var attributes =
         sqsAsyncClient
-            .getQueueAttributes(
-                builder ->
-                    builder
-                        .queueUrl(queueUrl)
-                        .attributeNames(
-                            software.amazon.awssdk.services.sqs.model.QueueAttributeName
-                                .APPROXIMATE_NUMBER_OF_MESSAGES))
+            .getQueueAttributes(builder ->
+                builder
+                    .queueUrl(queueUrl)
+                    .attributeNames(
+                        software.amazon.awssdk.services.sqs.model.QueueAttributeName
+                            .APPROXIMATE_NUMBER_OF_MESSAGES))
             .get()
             .attributes();
     return Integer.parseInt(

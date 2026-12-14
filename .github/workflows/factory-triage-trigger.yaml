@@ -1,4 +1,4 @@
-name: Factory - Triage Jira Ticket
+name: Factory - 🧠 Triage Jira Ticket
 run-name: "Factory - Triage Jira Ticket ${{ inputs.jira_ticket }}"
 on:
   workflow_dispatch:
@@ -38,7 +38,7 @@ jobs:
         run: |
           npm install @receptron/laya@$LAYA_VERSION
           npm install marklassian@1.3.0
-      - name: Run triage with Laya
+      - name: 🤖 Run triage with Laya
         env:
           JIRA_BASE: ${{ vars.JIRA_BASE }}
           JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}

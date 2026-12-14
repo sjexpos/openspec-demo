@@ -46,14 +46,13 @@ class AwsSqsPropertiesTests {
             "aws.sqs.api-call-timeout=PT1.5S");
 
     // Act + Assert
-    configured.run(
-        context -> {
-          AwsSqsProperties properties = context.getBean(AwsSqsProperties.class);
-          assertThat(properties.assetsEventsQueue()).isEqualTo("testing-assets-events-queue");
-          assertThat(properties.acknowledgementInterval()).isEqualTo(Duration.ofSeconds(3));
-          assertThat(properties.acknowledgementThreshold()).isEqualTo(10);
-          assertThat(properties.apiCallTimeout()).isEqualTo(Duration.ofMillis(1500));
-        });
+    configured.run(context -> {
+      AwsSqsProperties properties = context.getBean(AwsSqsProperties.class);
+      assertThat(properties.assetsEventsQueue()).isEqualTo("testing-assets-events-queue");
+      assertThat(properties.acknowledgementInterval()).isEqualTo(Duration.ofSeconds(3));
+      assertThat(properties.acknowledgementThreshold()).isEqualTo(10);
+      assertThat(properties.apiCallTimeout()).isEqualTo(Duration.ofMillis(1500));
+    });
   }
 
   @Test
@@ -67,11 +66,10 @@ class AwsSqsPropertiesTests {
             "aws.sqs.api-call-timeout=PT1.5S");
 
     // Act + Assert
-    configured.run(
-        context -> {
-          assertThat(context.getStartupFailure())
-              .isNotNull()
-              .hasStackTraceContaining("acknowledgementThreshold");
-        });
+    configured.run(context -> {
+      assertThat(context.getStartupFailure())
+          .isNotNull()
+          .hasStackTraceContaining("acknowledgementThreshold");
+    });
   }
 }

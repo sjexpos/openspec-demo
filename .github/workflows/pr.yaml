@@ -1,4 +1,4 @@
-name: CI - pull request
+name: 👀 CI - pull request
 on:
   pull_request:
     branches: [ "**" ]
@@ -35,7 +35,7 @@ jobs:
               - src/main/**
 
   pr:
-    name: ''
+    name: '👀'
     needs: changes
     if: github.event.action != 'closed' && (needs.changes.outputs.sources_any_changed == 'true' || needs.changes.outputs.tests_any_changed == 'true')
     uses: ./.github/workflows/wf-ci.yaml
@@ -45,6 +45,8 @@ jobs:
       SONAR_PROJECT_NAME: Openspec Demo
       DOCKER_IMAGES: '["sjexpossdd/openspec-demo"]'
       DEFAULT_BRANCH: main
+      JAVA_DIST: 'corretto'
+      JAVA_VERSION: '25'
 
   cleanup-pr-images:
     name: 🧹 Cleanup PR docker images

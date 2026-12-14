@@ -46,26 +46,25 @@ public class DispensaryController implements DispensaryApi {
   public DataResponse<List<GetAllDispensariesResponse>> getAll() {
 
     return StreamSupport.stream(this.dispensaryService.findAll().spliterator(), false)
-        .map(
-            dispensary ->
-                new GetAllDispensariesResponse(
-                    dispensary.getId(),
-                    dispensary.getName(),
-                    dispensary.getLicense(),
-                    dispensary.getPhone(),
-                    dispensary.getEmail(),
-                    dispensary.getInstagramUrl(),
-                    dispensary.getTwitterUrl(),
-                    dispensary.getFacebookUrl(),
-                    dispensary.getWebsiteUrl(),
-                    dispensary.getCommission().doubleValue(),
-                    dispensary.getAdminId(),
-                    dispensary.getEnabled(),
-                    dispensary.getLicenseStatus().getState(),
-                    dispensary.getAddress().getAddress(),
-                    "",
-                    dispensary.getAddress().getLongitude().doubleValue(),
-                    dispensary.getAddress().getLatitude().doubleValue()))
+        .map(dispensary ->
+            new GetAllDispensariesResponse(
+                dispensary.getId(),
+                dispensary.getName(),
+                dispensary.getLicense(),
+                dispensary.getPhone(),
+                dispensary.getEmail(),
+                dispensary.getInstagramUrl(),
+                dispensary.getTwitterUrl(),
+                dispensary.getFacebookUrl(),
+                dispensary.getWebsiteUrl(),
+                dispensary.getCommission().doubleValue(),
+                dispensary.getAdminId(),
+                dispensary.getEnabled(),
+                dispensary.getLicenseStatus().getState(),
+                dispensary.getAddress().getAddress(),
+                "",
+                dispensary.getAddress().getLongitude().doubleValue(),
+                dispensary.getAddress().getLatitude().doubleValue()))
         .collect(Collectors.collectingAndThen(Collectors.toList(), DataResponse::new));
   }
 

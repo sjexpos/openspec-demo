@@ -142,10 +142,9 @@ public class ProductServiceImpl implements ProductService {
       JpaRepository<T, Long> repository, Long id, String referenceName) {
     return repository
         .findById(id)
-        .orElseThrow(
-            () -> {
-              log.warn("Rejected product creation: {} not found with ID: {}", referenceName, id);
-              return new NotFoundException(referenceName + " not found with ID: " + id);
-            });
+        .orElseThrow(() -> {
+          log.warn("Rejected product creation: {} not found with ID: {}", referenceName, id);
+          return new NotFoundException(referenceName + " not found with ID: " + id);
+        });
   }
 }

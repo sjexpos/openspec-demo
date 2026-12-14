@@ -231,10 +231,8 @@ class S3BlobStorageAdapterTests {
     // Act + Assert
     assertThatThrownBy(() -> adapter.remove(Set.of(failedKey, okKey)))
         .isInstanceOf(BlobStorageException.class)
-        .satisfies(
-            thrown ->
-                assertThat(((BlobStorageException) thrown).getFailedKeys())
-                    .containsExactly(failedKey));
+        .satisfies(thrown ->
+            assertThat(((BlobStorageException) thrown).getFailedKeys()).containsExactly(failedKey));
   }
 
   @Test
@@ -324,7 +322,7 @@ class S3BlobStorageAdapterTests {
   private static Set<String> canonicalKeys(int count, int offset) {
     Set<String> keys = new LinkedHashSet<>();
     for (int index = offset; index < offset + count; index++) {
-      keys.add(BlobType.PRODUCT_IMAGE.prefix() + String.format("%032x", index));
+      keys.add(BlobType.PRODUCT_IMAGE.prefix() + "%032x".formatted(index));
     }
     return keys;
   }

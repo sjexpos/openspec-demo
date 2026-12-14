@@ -134,13 +134,9 @@ class S3BlobStorageAdapterIntegrationTests {
     blobStorage.remove(new LinkedHashSet<>(List.of(target.key())));
 
     // Assert
-    assertThatThrownBy(
-            () ->
-                s3Client.headObject(
-                    HeadObjectRequest.builder()
-                        .bucket(properties.bucket())
-                        .key(target.key())
-                        .build()))
+    assertThatThrownBy(() ->
+            s3Client.headObject(
+                HeadObjectRequest.builder().bucket(properties.bucket()).key(target.key()).build()))
         .isInstanceOf(NoSuchKeyException.class);
   }
 
@@ -174,10 +170,9 @@ class S3BlobStorageAdapterIntegrationTests {
 
     // Assert: every object is gone
     for (String key : keys) {
-      assertThatThrownBy(
-              () ->
-                  s3Client.headObject(
-                      HeadObjectRequest.builder().bucket(properties.bucket()).key(key).build()))
+      assertThatThrownBy(() ->
+              s3Client.headObject(
+                  HeadObjectRequest.builder().bucket(properties.bucket()).key(key).build()))
           .isInstanceOf(NoSuchKeyException.class);
     }
   }

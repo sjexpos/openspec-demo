@@ -61,6 +61,29 @@ init: #HELP# Initial goal to setup postgres and localstack resources - it is an 
 run: #HELP# run application using spring-boot maven plugin
 	@AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_S3_PATH_STYLE_ACCESS=true mvn spring-boot:run
 
+build-image: #HELP# build docker image
+	@mvn -DskipTests=true install
+	@docker build -f ./Dockerfile -t sjexpossdd/openspec-demo:$(FEATURE) .
+
+run-docker: #HELP# run all in docker container
+	@docker run --rm --name tested-service --network host \
+               -e JAVA_XMS=256m \
+               -e JAVA_XMX=1g \
+               -e PORT=$(SERVER_PORT) -e MANAGEMENT_PORT=$(SERVER_PORT) \
+               -e DATABASE_HOST=$(POSTGRES_HOST) \
+               -e DATABASE_PORT=5432 \
+               -e DATABASE_DBNAME=$(DBNAME) \
+               -e DATABASE_USER=develop \
+               -e DATABASE_PASSWORD=develop \
+               -e AWS_REGION=us-east-1 \
+               -e AWS_ENDPOINT_URL=http://$(LOCALSTACK_HOST):4566 \
+               -e AWS_ACCESS_KEY_ID=test \
+               -e AWS_SECRET_ACCESS_KEY=test \
+               -e AWS_S3_PATH_STYLE_ACCESS=true \
+               -e AWS_S3_BUCKET=testing-$(FEATURE)-assets \
+               -e AWS_SQS_ASSETS_EVENTS_QUEUE=testing-$(FEATURE)-assets-events-queue \
+              sjexpossdd/openspec-demo:$(FEATURE)
+
 print-sqs: #SQS# Show all queues
 	@AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url=http://$(LOCALSTACK_HOST):4566 sqs list-queues --output table --no-cli-pager
 

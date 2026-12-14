@@ -1,4 +1,4 @@
-FROM amazoncorretto:21-al2-jdk
+FROM amazoncorretto:25-alpine-jdk
 LABEL AUTHOR='Sergio Exposito'
 LABEL EMAIL='sjexpos@gmail.com'
 
@@ -12,11 +12,9 @@ LABEL EMAIL='sjexpos@gmail.com'
 # ENV DATABASE_USER        <postgres username>
 # ENV DATABASE_PASSWORD    <postgres password>
 
-ADD target/*.jar /opt/openspec-demo.jar
+ADD target/openspec-demo*.jar /opt/openspec-demo.jar
 
-RUN bash -c 'touch /opt/openspec-demo.jar'
-
-RUN echo "#!/usr/bin/env bash" > /opt/entrypoint.sh && \
+RUN echo "#!/bin/sh" > /opt/entrypoint.sh && \
     echo "" >> /opt/entrypoint.sh && \
     echo "echo \"===============================================\" " >> /opt/entrypoint.sh && \
     echo "echo \"JAVA_XMS: \$JAVA_XMS \" " >> /opt/entrypoint.sh && \

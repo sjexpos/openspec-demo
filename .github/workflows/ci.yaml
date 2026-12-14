@@ -1,11 +1,11 @@
-name: CI - Main
+name: 🛠️ CI - Main
 on:
   push:
     branches: [ "main" ]
 
 jobs:
   ci:
-    name: ''
+    name: '🛠️'
     uses: ./.github/workflows/wf-ci.yaml
     secrets: inherit
     with:
@@ -13,3 +13,5 @@ jobs:
       SONAR_PROJECT_NAME: Openspec Demo
       DOCKER_IMAGES: '["sjexpossdd/openspec-demo"]'
       DEFAULT_BRANCH: main
+      JAVA_DIST: 'corretto'
+      JAVA_VERSION: '25'

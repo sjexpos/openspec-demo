@@ -72,11 +72,10 @@ class SqsAcknowledgementLoggingCallbackTests {
 
     // Assert: count logged, no payload content
     assertThat(appender.list)
-        .anySatisfy(
-            event -> {
-              assertThat(event.getFormattedMessage()).contains("1");
-              assertThat(event.getFormattedMessage()).doesNotContain("Records");
-            });
+        .anySatisfy(event -> {
+          assertThat(event.getFormattedMessage()).contains("1");
+          assertThat(event.getFormattedMessage()).doesNotContain("Records");
+        });
   }
 
   @Test
@@ -90,12 +89,11 @@ class SqsAcknowledgementLoggingCallbackTests {
 
     // Assert: count plus exception type logged, key material never logged
     assertThat(appender.list)
-        .anySatisfy(
-            event -> {
-              assertThat(event.getLevel()).isEqualTo(Level.ERROR);
-              assertThat(event.getFormattedMessage()).contains("1");
-              assertThat(event.getFormattedMessage()).contains("RuntimeException");
-              assertThat(event.getFormattedMessage()).doesNotContain(KEY_MATERIAL);
-            });
+        .anySatisfy(event -> {
+          assertThat(event.getLevel()).isEqualTo(Level.ERROR);
+          assertThat(event.getFormattedMessage()).contains("1");
+          assertThat(event.getFormattedMessage()).contains("RuntimeException");
+          assertThat(event.getFormattedMessage()).doesNotContain(KEY_MATERIAL);
+        });
   }
 }

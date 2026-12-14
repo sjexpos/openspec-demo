@@ -31,8 +31,7 @@ public class UpdateBrandRequest {
   private String description;
 
   @Schema(name = "email", example = "brand@yopmail.com")
-  @Email(message = "must be a well-formed email address")
-  private String email;
+  @Email(message = "must be a well-formed email address") private String email;
 
   @Schema(name = "stateLicense", example = "CAL-2026-001")
   private String stateLicense;
