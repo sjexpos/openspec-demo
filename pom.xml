@@ -701,7 +701,7 @@
                     <outputFormats><value>XML</value><value>HTML</value></outputFormats>
                     <verbose>false</verbose> <!-- Set to true for noisy output -->
                     <verbosity>NO_SPINNER</verbosity> <!-- For CI -->
-                    <withHistory>true</withHistory>
+                    <withHistory>false</withHistory>
                 </configuration>
                 <executions>
                     <execution>
