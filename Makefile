@@ -14,10 +14,15 @@ help:
 	@printf "Usage: make [option]\n"
 	@printf "\n"
 	@printf "Options:\n"
+	@printf "\n"
 	@awk 'BEGIN {FS = ":.*?#HELP# "} /^[a-zAZ_-]+:.*?#HELP# / {printf "    \033[35m%-35s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@printf "\n"
-	@awk 'BEGIN {FS = ":.*?#SQS# "} /^[a-zAZ_-]+:.*?#SQS# / {printf "    \033[35m%-35s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@printf "  JVM:\n"
+	@awk 'BEGIN {FS = ":.*?#JVM# "} /^[a-zAZ_-]+:.*?#JVM# / {printf "    \033[35m%-35s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@printf "  Native:\n"
+	@awk 'BEGIN {FS = ":.*?#NATIVE# "} /^[a-zAZ_-]+:.*?#NATIVE# / {printf "    \033[35m%-35s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@printf "\n"
+	@awk 'BEGIN {FS = ":.*?#SQS# "} /^[a-zAZ_-]+:.*?#SQS# / {printf "    \033[35m%-35s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@awk 'BEGIN {FS = ":.*?#SSS# "} /^[a-zAZ_-]+:.*?#SSS# / {printf "    \033[35m%-35s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@printf "\n"
 
@@ -58,23 +63,27 @@ init: #HELP# Initial goal to setup postgres and localstack resources - it is an 
 		echo "testing.s3.bucket.assets:testing-$(FEATURE)-assets" >> env.properties && \
 		echo "testing.sqs.events.assets:testing-$(FEATURE)-assets-events-queue" >> env.properties
 
-run: #HELP# run application using spring-boot maven plugin
+build: #JVM# build application
+	@mvn clean && mvn verify
+
+run: #JVM# run application (built by `build` goal) using spring-boot maven plugin
 	@AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_S3_PATH_STYLE_ACCESS=true mvn spring-boot:run
 
-build-image: #HELP# build docker image
-	@mvn -DskipTests=true install
+build-image: #JVM# build docker image
+	@mvn clean && mvn -DskipTests=true install
 	@docker build -f ./Dockerfile -t sjexpossdd/openspec-demo:$(FEATURE) .
 
-run-docker: #HELP# run all in docker container
+run-image: #JVM# run image (built by `build-image` goals) in docker container
 	@docker run --rm --name tested-service --network host \
                -e JAVA_XMS=256m \
                -e JAVA_XMX=1g \
-               -e PORT=$(SERVER_PORT) -e MANAGEMENT_PORT=$(SERVER_PORT) \
-               -e DATABASE_HOST=$(POSTGRES_HOST) \
-               -e DATABASE_PORT=5432 \
-               -e DATABASE_DBNAME=$(DBNAME) \
-               -e DATABASE_USER=develop \
-               -e DATABASE_PASSWORD=develop \
+               -e SERVER_PORT=$(SERVER_PORT) \
+			   -e MANAGEMENT_SERVER_PORT=$(SERVER_PORT) \
+               -e SPRING_DATASOURCE_HOST=$(POSTGRES_HOST) \
+               -e SPRING_DATASOURCE_PORT=5432 \
+               -e SPRING_DATASOURCE_DBNAME=$(DBNAME) \
+               -e SPRING_DATASOURCE_USERNAME=develop \
+               -e SPRING_DATASOURCE_PASSWORD=develop \
                -e AWS_REGION=us-east-1 \
                -e AWS_ENDPOINT_URL=http://$(LOCALSTACK_HOST):4566 \
                -e AWS_ACCESS_KEY_ID=test \
@@ -83,6 +92,50 @@ run-docker: #HELP# run all in docker container
                -e AWS_S3_BUCKET=testing-$(FEATURE)-assets \
                -e AWS_SQS_ASSETS_EVENTS_QUEUE=testing-$(FEATURE)-assets-events-queue \
               sjexpossdd/openspec-demo:$(FEATURE)
+
+native-tests: #NATIVE# run native tests
+	@mvn clean && mvn -PnativeTest test
+
+native-build: #NATIVE# build native executable
+	@mvn clean && mvn -Pnative native:compile
+
+native-run: #NATIVE# run native application (built by `native-build` goal)
+	@SERVER_PORT=$(SERVER_PORT) \
+		MANAGEMENT_SERVER_PORT=$(SERVER_PORT) \
+		SPRING_DATASOURCE_HOST=$(POSTGRES_HOST) \
+		SPRING_DATASOURCE_PORT=5432 \
+		SPRING_DATASOURCE_DBNAME=$(DBNAME) \
+		SPRING_DATASOURCE_USERNAME=develop \
+		SPRING_DATASOURCE_PASSWORD=develop \
+        AWS_REGION=us-east-1 \
+        AWS_ENDPOINT_URL=http://$(LOCALSTACK_HOST):4566 \
+        AWS_ACCESS_KEY_ID=test \
+        AWS_SECRET_ACCESS_KEY=test \
+        AWS_S3_PATH_STYLE_ACCESS=true \
+        AWS_S3_BUCKET=testing-$(FEATURE)-assets \
+        AWS_SQS_ASSETS_EVENTS_QUEUE=testing-$(FEATURE)-assets-events-queue \
+		target/openspec-demo
+
+native-build-image: #NATIVE# build docker image with native executable
+	@docker build -f ./Dockerfile.native -t sjexpossdd/openspec-demo:native-$(FEATURE) .
+
+native-run-image: #NATIVE# run native image (built by `native-build-image`) in docker container
+	@docker run --rm --name tested-service --network host \
+               -e SERVER_PORT=$(SERVER_PORT) \
+			   -e MANAGEMENT_SERVER_PORT=$(SERVER_PORT) \
+               -e SPRING_DATASOURCE_HOST=$(POSTGRES_HOST) \
+               -e SPRING_DATASOURCE_PORT=5432 \
+               -e SPRING_DATASOURCE_DBNAME=$(DBNAME) \
+               -e SPRING_DATASOURCE_USERNAME=develop \
+               -e SPRING_DATASOURCE_PASSWORD=develop \
+               -e AWS_REGION=us-east-1 \
+               -e AWS_ENDPOINT_URL=http://$(LOCALSTACK_HOST):4566 \
+               -e AWS_ACCESS_KEY_ID=test \
+               -e AWS_SECRET_ACCESS_KEY=test \
+               -e AWS_S3_PATH_STYLE_ACCESS=true \
+               -e AWS_S3_BUCKET=testing-$(FEATURE)-assets \
+               -e AWS_SQS_ASSETS_EVENTS_QUEUE=testing-$(FEATURE)-assets-events-queue \
+              sjexpossdd/openspec-demo:native-$(FEATURE)
 
 print-sqs: #SQS# Show all queues
 	@AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url=http://$(LOCALSTACK_HOST):4566 sqs list-queues --output table --no-cli-pager

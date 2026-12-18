@@ -623,6 +623,14 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>
+                <dependencies>
+                    <dependency>
+                        <!-- This dependency is needed to avoid using Mock.spy because Mock.spy does not work in native image (graalvm) -->
+                        <groupId>org.mockito</groupId>
+                        <artifactId>mockito-proxy</artifactId>
+                        <version>5.23.0</version> <!-- WARN: if SpringBoot version is changed, this version will need to be changed too -->
+                    </dependency>
+                </dependencies>
                 <configuration>
                     <skip>${surefire.skip}</skip>
                     <excludes>
@@ -634,10 +642,18 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <version>${maven-failsafe-plugin.version}</version>
+                <dependencies>
+                    <dependency>
+                        <!-- This dependency is needed to avoid using Mock.spy because Mock.spy does not work in native image (graalvm) -->
+                        <groupId>org.mockito</groupId>
+                        <artifactId>mockito-proxy</artifactId>
+                        <version>5.23.0</version> <!-- WARN: if SpringBoot version is changed, this version will need to be changed too -->
+                    </dependency>
+                </dependencies>
                 <configuration>
                     <skip>${failsafe.skip}</skip>
                     <classesDirectory>${project.build.outputDirectory}</classesDirectory>
-                    <argLine> <!-- it allows to override env vars using JUnit pioneer extension on Java 17 and later  -->
+                    <argLine> <!-- it allows to override env vars using JUnit pioneer extension on Java 17 and later. And  @{argLine} allows to mantain argument line added by jacoco.  -->
                         @{argLine}
                         --add-opens java.base/java.util=ALL-UNNAMED
                         --add-opens java.base/java.lang=ALL-UNNAMED
@@ -740,6 +756,25 @@
             <plugin>
                 <groupId>org.graalvm.buildtools</groupId>
                 <artifactId>native-maven-plugin</artifactId>
+                <configuration>
+                    <metadataRepository>
+                        <dependencies>
+                            <!-- GraalVM reachability metadata for springdoc-openapi-starter-webmvc-ui registers its test logging setup. Spring Data's GraalVM features initialize commons-logging, which also initialized SLF4J/MarkerFactory; both combined is resulting image fails at runtime -->
+                            <!-- It was failing in local compilation and it wa working in spring maven plugin image generation, because second one is using paketo which uses a different native tool -->
+                            <dependency>
+                                <groupId>org.springdoc</groupId>
+                                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                                <excluded>true</excluded>
+                            </dependency>
+                            <!-- netty-buffer-4.2.20 already ships META-INF/native-image/io.netty/netty-buffer/reflect-config.json, but the GraalVM reachability repository's stale 4.1.80 entry suppresses it. This disables the stale repo overrides so the 4.2.20 use their own shipped metadata -->
+                            <dependency>
+                                <groupId>io.netty</groupId>
+                                <artifactId>netty-buffer</artifactId>
+                                <excluded>true</excluded>
+                            </dependency>
+                        </dependencies>
+                    </metadataRepository>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.flywaydb</groupId>
@@ -880,5 +915,19 @@
             </plugin>
         </plugins>
     </reporting>
+
+    <profiles>
+        <profile>
+            <id>nativeTest</id>
+            <dependencies>
+                <!-- It forces that mockito uses proxy, and it will fail if Mock.spy is used. Mock.spy does not work in native image (graalvm) -->
+                <dependency>
+                    <groupId>org.mockito</groupId>
+                    <artifactId>mockito-proxy</artifactId>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 
 </project>

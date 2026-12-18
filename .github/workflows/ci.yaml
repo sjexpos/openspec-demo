@@ -11,7 +11,8 @@ jobs:
     with:
       SONAR_PROJECT_KEY: openspec-demo
       SONAR_PROJECT_NAME: Openspec Demo
-      DOCKER_IMAGES: '["sjexpossdd/openspec-demo"]'
+      DOCKER_IMAGE: 'sjexpossdd/openspec-demo'
+      DOCKER_TAG: 'main'
       DEFAULT_BRANCH: main
       JAVA_DIST: 'corretto'
       JAVA_VERSION: '25'

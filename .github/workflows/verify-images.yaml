@@ -122,24 +122,11 @@ jobs:
             --parameter-overrides Environment=verification \
             --endpoint-url http://localhost:4566 \
             --region us-east-1
-      - name: Split image name, context, dockerfile
-        if: ${{ matrix.file != '_' }}
-        run: |
-          triple="${{ matrix.file }}"
-          image_name=$(echo $triple | awk -F ";" '{print $1}')
-          context=$(echo $triple | awk -F ";" '{if (NF >= 2) print $2; else print "./"}')
-          dockerfile=$(echo $triple | awk -F ";" '{if (NF >= 3) print $3; else print "./Dockerfile"}')
-          echo "image_name=$image_name"
-          echo "context=$context"
-          echo "dockerfile=$dockerfile"
-          echo "image_name=$image_name" >> $GITHUB_ENV
-          echo "context=$context" >> $GITHUB_ENV
-          echo "dockerfile=$dockerfile" >> $GITHUB_ENV
       - name: Test docker image ${{ env.image_name }}
         uses: ./.github/actions/test-docker-image
         with:
           registry_user: ${{ secrets.DOCKERHUB_USERNAME }}
           registry_token: ${{ secrets.DOCKERHUB_TOKEN }}
-          image: ${{ env.image_name }}
+          image: ${{ matrix.file }}
           tag: ${{ inputs.tag }}
           platform: ${{ matrix.platform }}

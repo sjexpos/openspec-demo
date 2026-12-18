@@ -15,11 +15,16 @@ on:
         description: "Project name which will be used on SonarQube"
         type: string
         required: true
-      DOCKER_IMAGES:
-        description: "List of triple of docker image name, context and Dockerfile, in JSON list format. E.g. ['my-image-1;context-1;path-to-dockerfile-1','my-image-2;context-2;path-to-dockerfile-2']"
+      DOCKER_IMAGE:
+        description: "docker image name"
         type: string
         required: false
-        default: '["_"]'
+        default: ''
+      DOCKER_TAG:
+        description: "docker tag name"
+        type: string
+        required: false
+        default: ''
       PLATFORMS:
         type: string
         required: false
@@ -433,9 +438,6 @@ jobs:
     name: 🐳 Create & publish docker image
     needs: [run-sonarqube, run-vulnerability-scan]
     runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        file: ${{ fromJSON(inputs.DOCKER_IMAGES) }}
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download compiled sources
@@ -444,72 +446,28 @@ jobs:
         with:
           name: compiled-sources-${{ env.SUFFIX }}
           path: ./
-      - name: Split image name, context, dockerfile
-        if: ${{ matrix.file != '_' }}
-        run: |
-          triple="${{ matrix.file }}"
-          image_name=$(echo $triple | awk -F ";" '{print $1}')
-          context=$(echo $triple | awk -F ";" '{if (NF >= 2) print $2; else print "./"}')
-          dockerfile=$(echo $triple | awk -F ";" '{if (NF >= 3) print $3; else print "./Dockerfile"}')
-          echo "image_name=$image_name"
-          echo "context=$context"
-          echo "dockerfile=$dockerfile"
-          echo "image_name=$image_name" >> $GITHUB_ENV
-          echo "context=$context" >> $GITHUB_ENV
-          echo "dockerfile=$dockerfile" >> $GITHUB_ENV
-      - name: Resolving tag name
-        shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            TAG_NAME="pr-${{ github.event.number }}"
-          elif [ "${{ github.ref_name }}" = "main" ]; then
-            TAG_NAME="latest"
-          else
-            TAG_NAME=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')
-          fi
-          echo "TAG_NAME=${TAG_NAME}" >> $GITHUB_ENV
       - name: Docker build and publish
         id: build-and-publish
-        if: ${{ matrix.file != '_'}}
         uses: ./.github/actions/docker-build-and-publish
         with:
           registry_user: ${{ secrets.DOCKERHUB_USERNAME }}
           registry_token: ${{ secrets.DOCKERHUB_TOKEN }}
-          image_name: ${{ env.image_name }}
-          image_tag: ${{ env.TAG_NAME }}
+          image_name: ${{ inputs.DOCKER_IMAGE }}
+          image_tag: ${{ inputs.DOCKER_TAG }}
           # Only push extra sha tag outside PRs. In PRs only pr-N is pushed
           # to avoid orphan sha tags, cleanup on PR close deletes just pr-N.
           image_extra_tag: ${{ github.event_name != 'pull_request' && github.sha || '' }}
-          context: ${{ env.context }}
-          dockerfile: ${{ env.dockerfile }}
+          context: ./
+          dockerfile: ./Dockerfile
           platforms: ${{ inputs.PLATFORMS }}
-    outputs:
-      image_tag: ${{ env.TAG_NAME }}
 
   run-docker-vulnerability-scan:
     name: 🔎 Docker vulnerability Scan
     needs: [build-docker-image]
     runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        file: ${{ fromJSON(inputs.DOCKER_IMAGES) }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Split image name, context, dockerfile
-        if: ${{ matrix.file != '_' }}
-        run: |
-          triple="${{ matrix.file }}"
-          image_name=$(echo $triple | awk -F ";" '{print $1}')
-          context=$(echo $triple | awk -F ";" '{if (NF >= 2) print $2; else print "./"}')
-          dockerfile=$(echo $triple | awk -F ";" '{if (NF >= 3) print $3; else print "./Dockerfile"}')
-          echo "image_name=$image_name"
-          echo "context=$context"
-          echo "dockerfile=$dockerfile"
-          echo "image_name=$image_name" >> $GITHUB_ENV
-          echo "context=$context" >> $GITHUB_ENV
-          echo "dockerfile=$dockerfile" >> $GITHUB_ENV
       - name: Run Snyk to check Docker image for vulnerabilities
-        if: ${{ matrix.file != '_' }}
         # Snyk can be used to break the build when it detects vulnerabilities.
         # In this case we want to upload the issues to GitHub Code Scanning
         continue-on-error: true
@@ -520,8 +478,8 @@ jobs:
           # or you can sign up for free at https://snyk.io/login
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
-          image: ${{ env.image_name }}
-          args: --file=${{ env.dockerfile }}
+          image: ${{ inputs.DOCKER_IMAGE }}
+          args: --file=./Dockerfile
       - name: Check GitHub Code scanning alerts enabled
         id: check_scanning
         uses: actions/github-script@v9.0.0
@@ -558,12 +516,62 @@ jobs:
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: snyk.sarif
-        
+
+  build-native-app:
+    name: 🏗️ Build code to native
+    needs: [check-styling]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v5.6.0
+        with:
+          java-version: '${{ inputs.JAVA_VERSION }}'
+          distribution: 'graalvm-community'
+          cache: maven
+          cache-dependency-path: pom.xml
+      - name: Running native test
+        run: mvn clean && mvn -PnativeTest test
+      - name: Building native code
+        run: mvn clean && mvn -Pnative native:compile
+
+  build-docker-native-image:
+    name: 🐳 Create & publish docker native image
+    needs: [ build-native-app ]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Docker build and publish
+        id: build-and-publish
+        uses: ./.github/actions/docker-build-and-publish
+        with:
+          registry_user: ${{ secrets.DOCKERHUB_USERNAME }}
+          registry_token: ${{ secrets.DOCKERHUB_TOKEN }}
+          image_name: ${{ inputs.DOCKER_IMAGE }}-native
+          image_tag: ${{ inputs.DOCKER_TAG }}
+          # Only push extra sha tag outside PRs. In PRs only pr-N is pushed
+          # to avoid orphan sha tags, cleanup on PR close deletes just pr-N.
+          image_extra_tag: ${{ github.event_name != 'pull_request' && github.sha || '' }}
+          context: ./
+          dockerfile: ./Dockerfile.native
+          platforms: ${{ inputs.PLATFORMS }}
+
+  test-docker-image:
+    name: ⚙️ Test docker images
+    needs: [ build-docker-image, build-docker-native-image ]
+    uses: ./.github/workflows/verify-images.yaml
+    secrets: inherit
+    with:
+      images: '[ "${{ inputs.DOCKER_IMAGE }}", "${{ inputs.DOCKER_IMAGE }}-native" ]'
+      platforms: ${{ inputs.PLATFORMS }}
+      tag: ${{ inputs.DOCKER_TAG }}
+      JAVA_DIST: ${{ inputs.JAVA_DIST }}
+      JAVA_VERSION: ${{ inputs.JAVA_VERSION }}
+
   delete-unused-artifact:
     name: 🧹 Delete unused artifact
     # build-app, run-unit-tests, run-int-tests, run-pitest and create-site are needed as dependencies because it is using outputs from those jobs
-    needs: [build-app, run-unit-tests, run-int-tests, run-pitest, create-site, publish-coverage, build-docker-image]
-    runs-on: ubuntu-22.04
+    needs: [build-app, run-unit-tests, run-int-tests, run-pitest, create-site, publish-coverage, build-docker-image, test-docker-image]
+    runs-on: ubuntu-24.04
     steps:
       - name: Delete compiled sources
         id: delete-compiled-sources
@@ -615,15 +623,3 @@ jobs:
               repo: context.repo.repo,
               artifact_id: ${{ needs.create-site.outputs.site-sources-artifact-id }}
             });
-
-  test-docker-image:
-    name: ⚙️ Test docker images
-    needs: [ build-docker-image ]
-    uses: ./.github/workflows/verify-images.yaml
-    secrets: inherit
-    with:
-      images: ${{ inputs.DOCKER_IMAGES }}
-      platforms: ${{ inputs.PLATFORMS }}
-      tag: ${{ needs.build-docker-image.outputs.image_tag }}
-      JAVA_DIST: ${{ inputs.JAVA_DIST }}
-      JAVA_VERSION: ${{ inputs.JAVA_VERSION }}

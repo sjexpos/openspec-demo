@@ -1,0 +1,356 @@
+{
+  "reflection": [
+    {
+      "type": {
+        "proxy": [
+          "org.mockito.plugins.MockMaker"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "org.mockito.plugins.MockResolver"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "org.mockito.plugins.MemberAccessor"
+        ]
+      }
+    },
+    {
+      "type": "org.mockito.internal.creation.proxy.ProxyMockMaker",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.mockito.internal.util.reflection.ReflectionMemberAccessor",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.mockito.internal.configuration.plugins.DefaultPluginSwitch",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.mockito.internal.configuration.InjectingAnnotationEngine",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.mockito.internal.creation.instance.DefaultInstantiatorProvider",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.mockito.internal.exceptions.stacktrace.DefaultStackTraceCleanerProvider",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.mockito.internal.util.ConsoleMockitoLogger",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.mockito.internal.configuration.DefaultDoNotMockEnforcer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.lang.reflect.InvocationHandler",
+      "methods": [
+        {
+          "name": "invokeDefault",
+          "parameterTypes": [
+            "java.lang.Object",
+            "java.lang.reflect.Method",
+            "java.lang.Object[]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.StackWalker",
+      "methods": [
+        {
+          "name": "getInstance",
+          "parameterTypes": [
+            "java.util.Set",
+            "int"
+          ]
+        },
+        {
+          "name": "walk",
+          "parameterTypes": [
+            "java.util.function.Function"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.StackWalker$Option"
+    },
+    {
+      "type": "java.lang.StackWalker$StackFrame"
+    },
+    {
+      "type": "ch.qos.logback.classic.BasicConfigurator",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.springframework.test.context.bean.override.mockito.SpringMockResolver",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true,
+      "allDeclaredFields": true
+    },
+    {
+      "type": "com.amazonaws.services.lambda.runtime.events.S3Event",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true,
+      "allDeclaredFields": true
+    },
+    {
+      "type": "com.amazonaws.services.lambda.runtime.events.models.s3.S3EventNotification",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true,
+      "allDeclaredFields": true
+    },
+    {
+      "type": "com.amazonaws.services.lambda.runtime.events.models.s3.S3EventNotification$S3EventNotificationRecord",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true,
+      "allDeclaredFields": true
+    },
+    {
+      "type": "com.amazonaws.services.lambda.runtime.events.models.s3.S3EventNotification$UserIdentityEntity",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true,
+      "allDeclaredFields": true
+    },
+    {
+      "type": "com.amazonaws.services.lambda.runtime.events.models.s3.S3EventNotification$S3BucketEntity",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true,
+      "allDeclaredFields": true
+    },
+    {
+      "type": "com.amazonaws.services.lambda.runtime.events.models.s3.S3EventNotification$S3ObjectEntity",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true,
+      "allDeclaredFields": true
+    },
+    {
+      "type": "com.amazonaws.services.lambda.runtime.events.models.s3.S3EventNotification$S3Entity",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true,
+      "allDeclaredFields": true
+    },
+    {
+      "type": "com.amazonaws.services.lambda.runtime.events.models.s3.S3EventNotification$RequestParametersEntity",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true,
+      "allDeclaredFields": true
+    },
+    {
+      "type": "com.amazonaws.services.lambda.runtime.events.models.s3.S3EventNotification$ResponseElementsEntity",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true,
+      "allDeclaredFields": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.application.services.BrandImageService"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.application.services.BrandService"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.application.services.ProductService"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.AddressRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.BlobStorage"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.BrandImageRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.BrandRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.BrandTypeRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.CategoryRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.CollectionRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.DispensaryRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.LicenseStatusRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.ProductRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.StrainRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.SubcategoryRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.example.demo.domain.repositories.UnitRepository"
+        ]
+      }
+    },
+    {
+      "type": {
+        "proxy": [
+          "org.springframework.beans.factory.ObjectProvider"
+        ]
+      }
+    },
+    { "type": "org.mockito.internal.matchers.And", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.Any", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.ArrayEquals", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.CapturesArguments", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.CapturingMatcher", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.CompareEqual", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.CompareTo", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.Contains", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.ContainsExtraTypeInfo", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.EndsWith", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.Equality", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.Equals", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.EqualsWithDelta", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.Find", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.GreaterOrEqual", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.GreaterThan", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.InstanceOf", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.LessOrEqual", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.LessThan", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.LocalizedMatcher", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.Matches", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.Not", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.NotNull", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.Null", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.Or", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.Same", "allDeclaredMethods": true },
+    { "type": "org.mockito.internal.matchers.StartsWith", "allDeclaredMethods": true }
+  ],
+  "resources": [
+    { "glob": "mockito-extensions/org.mockito.plugins.MockMaker" },
+    { "glob": "mockito-extensions/org.mockito.plugins.MockResolver" },
+    { "glob": "mockito-extensions/org.mockito.plugins.MemberAccessor" },
+    { "glob": "mockito-extensions/**" },
+    { "glob": "sqs/s3-notification.json" }
+  ]
+}

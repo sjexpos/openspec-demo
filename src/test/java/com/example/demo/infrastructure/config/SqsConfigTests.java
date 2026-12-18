@@ -20,18 +20,26 @@ package com.example.demo.infrastructure.config;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.amazonaws.services.lambda.runtime.events.S3Event;
+import com.example.demo.infrastructure.messaging.sqs.AssetEventsListener;
 import com.example.demo.infrastructure.messaging.sqs.SqsAcknowledgementLoggingCallback;
 import io.awspring.cloud.autoconfigure.AwsClientCustomizer;
 import io.awspring.cloud.autoconfigure.sqs.SqsProperties;
 import io.awspring.cloud.sqs.config.SqsMessageListenerContainerFactory;
+import io.awspring.cloud.sqs.listener.AsyncMessageListener;
 import io.awspring.cloud.sqs.listener.SqsContainerOptions;
 import io.awspring.cloud.sqs.listener.SqsMessageListenerContainer;
+import io.awspring.cloud.sqs.listener.TaskExecutorAware;
 import io.awspring.cloud.sqs.listener.acknowledgement.AcknowledgementOrdering;
 import io.awspring.cloud.sqs.listener.acknowledgement.AcknowledgementResultCallback;
 import io.awspring.cloud.sqs.listener.acknowledgement.handler.AcknowledgementMode;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledInNativeImage;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.ObjectFactory;
+import org.springframework.core.task.TaskExecutor;
+import org.springframework.messaging.support.GenericMessage;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
@@ -42,6 +50,7 @@ import software.amazon.awssdk.services.sqs.SqsAsyncClientBuilder;
  * Unit tests for {@code SqsConfig}: no Spring context, no network. The starter auto-configures the
  * client; these tests prove the customizer and the factory option contract.
  */
+@DisabledInNativeImage
 class SqsConfigTests {
 
   private static final Duration API_CALL_TIMEOUT = Duration.ofMillis(1500);
@@ -133,7 +142,7 @@ class SqsConfigTests {
     // Arrange
     SqsConfig config = new SqsConfig(gapRecord(), libraryProperties(), ObservationRegistry.NOOP);
     AcknowledgementResultCallback<S3Event> callback = new SqsAcknowledgementLoggingCallback();
-    org.springframework.core.task.TaskExecutor executor = config.sqsListenerTaskExecutor();
+    TaskExecutor executor = config.sqsListenerTaskExecutor();
 
     // Act
     SqsMessageListenerContainerFactory<S3Event> factory;
@@ -195,9 +204,7 @@ class SqsConfigTests {
   void should_wireQueueAndListener_when_containerIsBuilt() {
     // Arrange
     SqsConfig config = new SqsConfig(gapRecord(), libraryProperties(), ObservationRegistry.NOOP);
-    com.example.demo.infrastructure.messaging.sqs.AssetEventsListener listener =
-        org.mockito.Mockito.mock(
-            com.example.demo.infrastructure.messaging.sqs.AssetEventsListener.class);
+    AssetEventsListener listener = Mockito.mock(AssetEventsListener.class);
     SqsMessageListenerContainerFactory<S3Event> factory;
     try (SqsAsyncClient client = sqsClient()) {
       factory =
@@ -207,11 +214,8 @@ class SqsConfigTests {
 
     // Act
     @SuppressWarnings("unchecked")
-    org.springframework.beans.factory.ObjectProvider<
-            com.example.demo.infrastructure.messaging.sqs.AssetEventsListener>
-        listenerProvider =
-            org.mockito.Mockito.mock(org.springframework.beans.factory.ObjectProvider.class);
-    org.mockito.Mockito.when(listenerProvider.getObject()).thenReturn(listener);
+    ObjectFactory<AssetEventsListener> listenerProvider = Mockito.mock(ObjectFactory.class);
+    Mockito.when(listenerProvider.getObject()).thenReturn(listener);
     SqsMessageListenerContainer<S3Event> container =
         config.assetEventsContainer(factory, listenerProvider);
 
@@ -220,26 +224,18 @@ class SqsConfigTests {
     assertThat(container.getQueueNames()).containsExactly("testing-assets-events-queue");
     assertThat(container.getPayloadDeserializationType()).isEqualTo(S3Event.class);
     S3Event event = new S3Event(java.util.List.of());
-    io.awspring.cloud.sqs.listener.AsyncMessageListener<S3Event> asyncListener =
-        container.getMessageListener();
-    ((io.awspring.cloud.sqs.listener.TaskExecutorAware) asyncListener)
-        .setTaskExecutor(config.sqsListenerTaskExecutor());
-    asyncListener
-        .onMessage(new org.springframework.messaging.support.GenericMessage<>(event))
-        .join();
-    org.mockito.Mockito.verify(listener).onAssetEvent(event);
+    AsyncMessageListener<S3Event> asyncListener = container.getMessageListener();
+    ((TaskExecutorAware) asyncListener).setTaskExecutor(config.sqsListenerTaskExecutor());
+    asyncListener.onMessage(new GenericMessage<>(event)).join();
+    Mockito.verify(listener).onAssetEvent(event);
   }
 
   @Test
   void should_resolveListenerLazily_when_messageArrivesAfterSpyReplacement() {
     // Arrange: container is built before the spy replaces the bean (MockitoSpyBean scenario)
     SqsConfig config = new SqsConfig(gapRecord(), libraryProperties(), ObservationRegistry.NOOP);
-    com.example.demo.infrastructure.messaging.sqs.AssetEventsListener original =
-        org.mockito.Mockito.mock(
-            com.example.demo.infrastructure.messaging.sqs.AssetEventsListener.class);
-    com.example.demo.infrastructure.messaging.sqs.AssetEventsListener spyReplacement =
-        org.mockito.Mockito.mock(
-            com.example.demo.infrastructure.messaging.sqs.AssetEventsListener.class);
+    AssetEventsListener original = Mockito.mock(AssetEventsListener.class);
+    AssetEventsListener spyReplacement = Mockito.mock(AssetEventsListener.class);
     SqsMessageListenerContainerFactory<S3Event> factory;
     try (SqsAsyncClient client = sqsClient()) {
       factory =
@@ -247,28 +243,21 @@ class SqsConfigTests {
               client, config.sqsListenerTaskExecutor(), new SqsAcknowledgementLoggingCallback());
     }
     @SuppressWarnings("unchecked")
-    org.springframework.beans.factory.ObjectProvider<
-            com.example.demo.infrastructure.messaging.sqs.AssetEventsListener>
-        listenerProvider =
-            org.mockito.Mockito.mock(org.springframework.beans.factory.ObjectProvider.class);
-    org.mockito.Mockito.when(listenerProvider.getObject()).thenReturn(original);
+    ObjectFactory<AssetEventsListener> listenerProvider = Mockito.mock(ObjectFactory.class);
+    Mockito.when(listenerProvider.getObject()).thenReturn(original);
     SqsMessageListenerContainer<S3Event> container =
         config.assetEventsContainer(factory, listenerProvider);
 
     // Act: spy replaces the bean after container creation, then a message arrives
-    org.mockito.Mockito.when(listenerProvider.getObject()).thenReturn(spyReplacement);
+    Mockito.when(listenerProvider.getObject()).thenReturn(spyReplacement);
     S3Event event = new S3Event(java.util.List.of());
-    io.awspring.cloud.sqs.listener.AsyncMessageListener<S3Event> asyncListener =
-        container.getMessageListener();
-    ((io.awspring.cloud.sqs.listener.TaskExecutorAware) asyncListener)
-        .setTaskExecutor(config.sqsListenerTaskExecutor());
-    asyncListener
-        .onMessage(new org.springframework.messaging.support.GenericMessage<>(event))
-        .join();
+    AsyncMessageListener<S3Event> asyncListener = container.getMessageListener();
+    ((TaskExecutorAware) asyncListener).setTaskExecutor(config.sqsListenerTaskExecutor());
+    asyncListener.onMessage(new GenericMessage<>(event)).join();
 
     // Assert: the current bean (spy) receives the event, not the stale captured instance
-    org.mockito.Mockito.verify(spyReplacement).onAssetEvent(event);
-    org.mockito.Mockito.verify(original, org.mockito.Mockito.never()).onAssetEvent(event);
+    Mockito.verify(spyReplacement).onAssetEvent(event);
+    Mockito.verify(original, Mockito.never()).onAssetEvent(event);
   }
 
   @Test
