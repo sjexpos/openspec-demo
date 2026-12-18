@@ -16,10 +16,6 @@ jobs:
   changes:
     name: 🔍 changes
     runs-on: ubuntu-latest
-    outputs:
-      docs_any_changed: ${{ steps.filter.outputs.docs_any_changed }}
-      tests_any_changed: ${{ steps.filter.outputs.tests_any_changed }}
-      sources_any_changed: ${{ steps.filter.outputs.sources_any_changed }}
     steps:
       - name: 🔍 Detect changes that affect the app
         id: filter
@@ -47,6 +43,9 @@ jobs:
           fi
           echo "TAG_NAME=${TAG_NAME}" >> $GITHUB_ENV
     outputs:
+      docs_any_changed: ${{ steps.filter.outputs.docs_any_changed }}
+      tests_any_changed: ${{ steps.filter.outputs.tests_any_changed }}
+      sources_any_changed: ${{ steps.filter.outputs.sources_any_changed }}
       image_tag: ${{ env.TAG_NAME }}
 
   pr:
