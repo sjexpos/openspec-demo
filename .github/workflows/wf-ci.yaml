@@ -517,10 +517,6 @@ jobs:
         with:
           sarif_file: snyk.sarif
 
-
-
-
-
   build-native-app:
     name: 🏗️ Build code to native
     needs: [check-styling]
@@ -543,6 +539,7 @@ jobs:
     needs: [ build-native-app ]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v7.0.1
       - name: Docker build and publish
         id: build-and-publish
         uses: ./.github/actions/docker-build-and-publish
@@ -558,9 +555,6 @@ jobs:
           dockerfile: ./Dockerfile.native
           platforms: ${{ inputs.PLATFORMS }}
 
-
-
-
   test-docker-image:
     name: ⚙️ Test docker images
     needs: [ build-docker-image, build-docker-native-image ]
@@ -572,8 +566,6 @@ jobs:
       tag: ${{ inputs.DOCKER_TAG }}
       JAVA_DIST: ${{ inputs.JAVA_DIST }}
       JAVA_VERSION: ${{ inputs.JAVA_VERSION }}
-
-
 
   delete-unused-artifact:
     name: 🧹 Delete unused artifact
