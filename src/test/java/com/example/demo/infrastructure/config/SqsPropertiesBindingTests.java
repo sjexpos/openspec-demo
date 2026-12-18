@@ -22,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.awspring.cloud.autoconfigure.sqs.SqsProperties;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledInNativeImage;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -31,6 +32,7 @@ import org.springframework.context.annotation.Configuration;
  * Migration guards: listener tuning and observability come from the library {@code SqsProperties}
  * ({@code spring.cloud.aws.sqs.*}), never from custom {@code aws.*} keys. No network is involved.
  */
+@DisabledInNativeImage
 class SqsPropertiesBindingTests {
 
   @Configuration

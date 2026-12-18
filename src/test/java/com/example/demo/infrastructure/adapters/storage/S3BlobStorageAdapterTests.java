@@ -30,14 +30,15 @@ import com.example.demo.domain.models.BlobType;
 import com.example.demo.domain.models.BlobUploadTarget;
 import com.example.demo.domain.repositories.BlobStorageException;
 import com.example.demo.infrastructure.config.AwsS3Properties;
-import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledInNativeImage;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -45,8 +46,12 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import software.amazon.awssdk.core.exception.SdkClientException;
+import software.amazon.awssdk.http.SdkHttpMethod;
+import software.amazon.awssdk.http.SdkHttpRequest;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectsRequest;
 import software.amazon.awssdk.services.s3.model.DeleteObjectsResponse;
@@ -57,6 +62,7 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.PresignedPutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
 
+@DisabledInNativeImage
 @ExtendWith(MockitoExtension.class)
 class S3BlobStorageAdapterTests {
 
@@ -68,7 +74,8 @@ class S3BlobStorageAdapterTests {
 
   @Mock private S3Client s3Client;
 
-  @Mock private PresignedPutObjectRequest presignedRequest;
+  //  @Mock
+  private PresignedPutObjectRequest presignedRequest;
 
   private AwsS3Properties properties;
 
@@ -78,6 +85,21 @@ class S3BlobStorageAdapterTests {
   void setUp() {
     properties = new AwsS3Properties(BUCKET, TTL);
     adapter = new S3BlobStorageAdapter(s3Presigner, s3Client, properties);
+    presignedRequest =
+        PresignedPutObjectRequest.builder()
+            .httpRequest(
+                SdkHttpRequest.builder()
+                    .protocol("http")
+                    .host("localhost")
+                    .port(4566)
+                    .encodedPath("upload")
+                    .method(SdkHttpMethod.PUT)
+                    .build())
+            .expiration(Instant.MAX)
+            .isBrowserExecutable(false)
+            .signedHeaders(
+                Map.of(HttpHeaders.CONTENT_TYPE, List.of(MediaType.APPLICATION_JSON_VALUE)))
+            .build();
   }
 
   @ParameterizedTest
@@ -87,7 +109,6 @@ class S3BlobStorageAdapterTests {
     // Arrange
     given(s3Presigner.presignPutObject(any(PutObjectPresignRequest.class)))
         .willReturn(presignedRequest);
-    given(presignedRequest.url()).willReturn(new URI("http://localhost:4566/upload").toURL());
 
     // Act
     BlobUploadTarget target = adapter.createUploadTarget(blobType);
@@ -103,7 +124,6 @@ class S3BlobStorageAdapterTests {
     // Arrange
     given(s3Presigner.presignPutObject(any(PutObjectPresignRequest.class)))
         .willReturn(presignedRequest);
-    given(presignedRequest.url()).willReturn(new URI("http://localhost:4566/upload").toURL());
 
     // Act
     BlobUploadTarget first = adapter.createUploadTarget(BlobType.PRODUCT_IMAGE);
@@ -118,7 +138,6 @@ class S3BlobStorageAdapterTests {
     // Arrange
     given(s3Presigner.presignPutObject(any(PutObjectPresignRequest.class)))
         .willReturn(presignedRequest);
-    given(presignedRequest.url()).willReturn(new URI("http://localhost:4566/upload").toURL());
 
     // Act
     BlobUploadTarget target = adapter.createUploadTarget(BlobType.BRAND_IMAGE);
@@ -139,7 +158,6 @@ class S3BlobStorageAdapterTests {
     // Arrange
     given(s3Presigner.presignPutObject(any(PutObjectPresignRequest.class)))
         .willReturn(presignedRequest);
-    given(presignedRequest.url()).willReturn(new URI("http://localhost:4566/upload").toURL());
     Instant before = Instant.now();
 
     // Act
@@ -262,9 +280,25 @@ class S3BlobStorageAdapterTests {
         "http://localhost:4566/testing-assets/products/images/9f2a4c1ed3b74e8fa1c6b0d2e5f7a913"
             + "?X-Amz-Algorithm=AWS4-HMAC-SHA256&"
             + signatureMaterial;
+
+    PresignedPutObjectRequest presignedRequest =
+        PresignedPutObjectRequest.builder()
+            .httpRequest(
+                SdkHttpRequest.builder()
+                    .protocol("http")
+                    .host("localhost")
+                    .port(4566)
+                    .encodedPath(presignedUrl)
+                    .method(SdkHttpMethod.PUT)
+                    .build())
+            .expiration(Instant.MAX)
+            .isBrowserExecutable(false)
+            .signedHeaders(
+                Map.of(HttpHeaders.CONTENT_TYPE, List.of(MediaType.APPLICATION_JSON_VALUE)))
+            .build();
+
     given(s3Presigner.presignPutObject(any(PutObjectPresignRequest.class)))
         .willReturn(presignedRequest);
-    given(presignedRequest.url()).willReturn(new URI(presignedUrl).toURL());
     try {
       // Act
       BlobUploadTarget target = adapter.createUploadTarget(BlobType.PRODUCT_IMAGE);

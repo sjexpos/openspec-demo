@@ -570,6 +570,7 @@ Assertion pattern:
 - Mock repository layers in service unit tests
 - Mock service layers in controller unit tests
 - Create mock instances with realistic data structures
+- NEVER use Mockito.spy. Extract interface if it is needed (spy will break java native image tests)
 - Clear all mocks in `beforeEach()` to ensure test isolation
 - Service unit tests MUST inherit from ServiceTest class
 - Repository test MUST inherit from RepositoryTest class

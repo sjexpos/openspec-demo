@@ -33,7 +33,7 @@ import io.micrometer.observation.ObservationRegistry;
 import java.util.List;
 import java.util.concurrent.Executors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.ObjectFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -121,7 +121,7 @@ public class SqsConfig {
   @Bean
   public SqsMessageListenerContainer<S3Event> assetEventsContainer(
       SqsMessageListenerContainerFactory<S3Event> factory,
-      ObjectProvider<AssetEventsListener> listenerProvider) {
+      ObjectFactory<AssetEventsListener> listenerProvider) {
     SqsMessageListenerContainer<S3Event> container = factory.createContainer("asset-events");
     container.setQueueNames(List.of(this.properties.assetsEventsQueue()));
     container.setPayloadDeserializationType(S3Event.class);

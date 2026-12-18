@@ -2,7 +2,7 @@ name: 👀 CI - pull request
 on:
   pull_request:
     branches: [ "**" ]
-    types: [ opened, synchronize, reopened, closed ]
+    types: [ opened, synchronize, reopened ]
 
 # Pull requests cancel superseded runs. Pushes and manual runs get a unique
 # group (run_id), so they are never cancelled; deploys stay serialized by the
@@ -31,8 +31,23 @@ jobs:
             tests:
               - src/test/**
             sources:
+              - pom.xml
+              - spotbugs-exclude.xml
               - flyway/**
               - src/main/**
+      - name: Resolving tag name
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            TAG_NAME="pr-${{ github.event.number }}"
+          elif [ "${{ github.ref_name }}" = "main" ]; then
+            TAG_NAME="latest"
+          else
+            TAG_NAME=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')
+          fi
+          echo "TAG_NAME=${TAG_NAME}" >> $GITHUB_ENV
+    outputs:
+      image_tag: ${{ env.TAG_NAME }}
 
   pr:
     name: '👀'
@@ -43,30 +58,8 @@ jobs:
     with:
       SONAR_PROJECT_KEY: openspec-demo
       SONAR_PROJECT_NAME: Openspec Demo
-      DOCKER_IMAGES: '["sjexpossdd/openspec-demo"]'
+      DOCKER_IMAGE: 'sjexpossdd/openspec-demo'
+      DOCKER_TAG: '${{ needs.changes.outputs.image_tag }}'
       DEFAULT_BRANCH: main
       JAVA_DIST: 'corretto'
       JAVA_VERSION: '25'
-
-  cleanup-pr-images:
-    name: 🧹 Cleanup PR docker images
-    needs: changes
-    if: github.event.action == 'closed' && (needs.changes.outputs.sources_any_changed == 'true' || needs.changes.outputs.tests_any_changed == 'true')
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        file: [ "sjexpossdd/openspec-demo" ]
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - name: Split image name, context, dockerfile
-        run: |
-          triple="${{ matrix.file }}"
-          image_name=$(echo $triple | awk -F ";" '{print $1}')
-          echo "image_name=$image_name" >> $GITHUB_ENV
-      - name: Delete tag pr-${{ github.event.number }}
-        uses: ./.github/actions/docker-delete-tag
-        with:
-          registry_user: ${{ secrets.DOCKERHUB_USERNAME }}
-          registry_token: ${{ secrets.DOCKERHUB_TOKEN }}
-          image_name: ${{ env.image_name }}
-          image_tag: pr-${{ github.event.number }}

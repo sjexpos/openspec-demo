@@ -23,11 +23,13 @@ import io.awspring.cloud.autoconfigure.s3.properties.S3Properties;
 import java.net.URI;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledInNativeImage;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
 
+@DisabledInNativeImage
 class AwsS3PropertiesTests {
 
   @Configuration

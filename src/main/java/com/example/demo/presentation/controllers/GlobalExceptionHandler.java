@@ -109,7 +109,11 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(BlobStorageException.class)
   public ResponseEntity<ErrorResponse> handleBlobStorage(
       BlobStorageException ex, HttpServletRequest request) {
-    log.error("Blob storage operation failed", ex);
+    if (log.isDebugEnabled()) {
+      log.error("Blob storage operation failed", ex);
+    } else {
+      log.error("Blob storage operation failed: " + ex.getLocalizedMessage());
+    }
     List<FieldError> fieldErrors =
         List.of(new FieldError("general", "Blob storage is currently unavailable"));
     return build(HttpStatus.BAD_GATEWAY, request, fieldErrors);
@@ -124,7 +128,11 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorResponse> handleGeneric(Exception ex, HttpServletRequest request) {
-    log.error("An unexpected error occurred", ex);
+    if (log.isDebugEnabled()) {
+      log.error("An unexpected error occurred", ex);
+    } else {
+      log.error("An unexpected error occurred: " + ex.getLocalizedMessage());
+    }
     List<FieldError> fieldErrors =
         List.of(new FieldError("general", "An unexpected error occurred"));
     return build(HttpStatus.INTERNAL_SERVER_ERROR, request, fieldErrors);
