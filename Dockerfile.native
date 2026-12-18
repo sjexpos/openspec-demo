@@ -22,25 +22,23 @@ FROM debian:12-slim AS libs
 ARG TARGETARCH
 RUN apt-get update && apt-get install -y --no-install-recommends zlib1g \
     && rm -rf /var/lib/apt/lists/*
-RUN case "$TARGETARCH" in \
-      amd64) echo x86_64-linux-gnu  > /tmp/triplet ;; \
-      arm64) echo aarch64-linux-gnu > /tmp/triplet ;; \
-      *) echo "arch no supported: $TARGETARCH" >&2; exit 1 ;; \
-    esac \
- && mkdir -p /out \
- && cp -L /usr/lib/$(cat /tmp/triplet)/libz.so.1 /out/libz.so.1
+RUN set -eux; \
+    triplet="$(dpkg-architecture -qDEB_HOST_MULTIARCH 2>/dev/null || gcc -print-multiarch 2>/dev/null || true)"; \
+    if [ -z "$triplet" ]; then \
+      case "$(dpkg --print-architecture)" in \
+        amd64) triplet=x86_64-linux-gnu ;; \
+        arm64) triplet=aarch64-linux-gnu ;; \
+      esac; \
+    fi; \
+    mkdir -p "/rootfs/usr/lib/$triplet"; \
+    cp -aL "/usr/lib/$triplet/libz.so.1" "/rootfs/usr/lib/$triplet/libz.so.1"
 
 # Runtime image
 FROM gcr.io/distroless/base-debian12
 
 ARG TARGETARCH
 WORKDIR /app
-COPY --from=libs /out/libz.so.1 /tmp/libz.so.1
-RUN case "$TARGETARCH" in \
-      amd64) d=/usr/lib/x86_64-linux-gnu ;; \
-      arm64) d=/usr/lib/aarch64-linux-gnu ;; \
-    esac \
- && mkdir -p "$d" && mv /tmp/libz.so.1 "$d/libz.so.1"
+COPY --from=libs /rootfs/ /
 COPY --from=builder --chmod=775 /build/target/openspec-demo /app/openspec-demo
 COPY --from=builder --chmod=775 /build/target/*.so /app/
 EXPOSE ${PORT}
