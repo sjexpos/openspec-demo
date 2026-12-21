@@ -33,7 +33,7 @@ import io.micrometer.observation.ObservationRegistry;
 import java.util.List;
 import java.util.concurrent.Executors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.ObjectFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -121,7 +121,7 @@ public class SqsConfig {
   @Bean
   public SqsMessageListenerContainer&lt;S3Event&gt; assetEventsContainer(
       SqsMessageListenerContainerFactory&lt;S3Event&gt; factory,
-      ObjectProvider&lt;AssetEventsListener&gt; listenerProvider) {
+      ObjectFactory&lt;AssetEventsListener&gt; listenerProvider) {
 <span class="fc" id="L125">    SqsMessageListenerContainer&lt;S3Event&gt; container = factory.createContainer(&quot;asset-events&quot;);</span>
 <span class="fc" id="L126">    container.setQueueNames(List.of(this.properties.assetsEventsQueue()));</span>
 <span class="fc" id="L127">    container.setPayloadDeserializationType(S3Event.class);</span>
@@ -130,4 +130,4 @@ public class SqsConfig {
 <span class="fc" id="L130">    return container;</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

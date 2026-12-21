@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>S3BlobStorageAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">openspec-demo</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.infrastructure.adapters.storage</a> &gt; <span class="el_source">S3BlobStorageAdapter.java</span></div><h1>S3BlobStorageAdapter.java</h1><pre class="source lang-java linenums">/**********
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>S3BlobStorageAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">openspec-demo</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.infrastructure.adapters.storage</a> &gt; <span class="el_source">S3BlobStorageAdapter.java</span></div><h1>S3BlobStorageAdapter.java</h1><pre class="source lang-java linenums">/**********
  This project is free software; you can redistribute it and/or modify it under
  the terms of the GNU General Public License as published by the
  Free Software Foundation; either version 3.0 of the License, or (at your
@@ -90,37 +90,36 @@ public class S3BlobStorageAdapter implements BlobStorage {
 <span class="fc bfc" id="L90" title="All 2 branches covered.">    if (keys.isEmpty()) {</span>
 <span class="fc" id="L91">      return;</span>
     }
-<span class="fc" id="L93">    keys.forEach(</span>
-        key -&gt;
-<span class="fc" id="L95">            Assert.isTrue(BlobType.isCanonicalKey(key), &quot;Key is not a managed blob key: &quot; + key));</span>
-<span class="fc" id="L96">    List&lt;String&gt; pending = new ArrayList&lt;&gt;(keys);</span>
+<span class="fc" id="L93">    keys.forEach(key -&gt;</span>
+<span class="fc" id="L94">        Assert.isTrue(BlobType.isCanonicalKey(key), &quot;Key is not a managed blob key: &quot; + key));</span>
+<span class="fc" id="L95">    List&lt;String&gt; pending = new ArrayList&lt;&gt;(keys);</span>
     try {
-<span class="fc bfc" id="L98" title="All 2 branches covered.">      for (int from = 0; from &lt; pending.size(); from += MAX_KEYS_PER_DELETE_REQUEST) {</span>
-<span class="fc" id="L99">        List&lt;String&gt; chunk =</span>
-<span class="fc" id="L100">            pending.subList(from, Math.min(from + MAX_KEYS_PER_DELETE_REQUEST, pending.size()));</span>
-<span class="fc" id="L101">        DeleteObjectsResponse response =</span>
-<span class="fc" id="L102">            this.s3Client.deleteObjects(</span>
-<span class="fc" id="L103">                DeleteObjectsRequest.builder()</span>
-<span class="fc" id="L104">                    .bucket(this.properties.bucket())</span>
-<span class="fc" id="L105">                    .delete(</span>
-<span class="fc" id="L106">                        Delete.builder()</span>
-<span class="fc" id="L107">                            .objects(</span>
-<span class="fc" id="L108">                                chunk.stream()</span>
-<span class="fc" id="L109">                                    .map(key -&gt; ObjectIdentifier.builder().key(key).build())</span>
-<span class="fc" id="L110">                                    .toList())</span>
-<span class="fc" id="L111">                            .build())</span>
-<span class="fc" id="L112">                    .build());</span>
-<span class="fc" id="L113">        List&lt;String&gt; failedKeys = response.errors().stream().map(error -&gt; error.key()).toList();</span>
-<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (!failedKeys.isEmpty()) {</span>
-<span class="fc" id="L115">          log.warn(&quot;Failed to remove blobs: {}&quot;, failedKeys);</span>
-<span class="fc" id="L116">          throw new BlobStorageException(</span>
-<span class="fc" id="L117">              &quot;Could not remove blobs: &quot; + failedKeys, Set.copyOf(failedKeys));</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">      for (int from = 0; from &lt; pending.size(); from += MAX_KEYS_PER_DELETE_REQUEST) {</span>
+<span class="fc" id="L98">        List&lt;String&gt; chunk =</span>
+<span class="fc" id="L99">            pending.subList(from, Math.min(from + MAX_KEYS_PER_DELETE_REQUEST, pending.size()));</span>
+<span class="fc" id="L100">        DeleteObjectsResponse response =</span>
+<span class="fc" id="L101">            this.s3Client.deleteObjects(</span>
+<span class="fc" id="L102">                DeleteObjectsRequest.builder()</span>
+<span class="fc" id="L103">                    .bucket(this.properties.bucket())</span>
+<span class="fc" id="L104">                    .delete(</span>
+<span class="fc" id="L105">                        Delete.builder()</span>
+<span class="fc" id="L106">                            .objects(</span>
+<span class="fc" id="L107">                                chunk.stream()</span>
+<span class="fc" id="L108">                                    .map(key -&gt; ObjectIdentifier.builder().key(key).build())</span>
+<span class="fc" id="L109">                                    .toList())</span>
+<span class="fc" id="L110">                            .build())</span>
+<span class="fc" id="L111">                    .build());</span>
+<span class="fc" id="L112">        List&lt;String&gt; failedKeys = response.errors().stream().map(error -&gt; error.key()).toList();</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (!failedKeys.isEmpty()) {</span>
+<span class="fc" id="L114">          log.warn(&quot;Failed to remove blobs: {}&quot;, failedKeys);</span>
+<span class="fc" id="L115">          throw new BlobStorageException(</span>
+<span class="fc" id="L116">              &quot;Could not remove blobs: &quot; + failedKeys, Set.copyOf(failedKeys));</span>
         }
       }
-<span class="fc" id="L120">    } catch (SdkException ex) {</span>
-<span class="fc" id="L121">      throw new BlobStorageException(&quot;Could not remove blobs&quot;, ex);</span>
-<span class="fc" id="L122">    }</span>
-<span class="fc" id="L123">    log.info(&quot;Removed {} blobs&quot;, keys.size());</span>
-<span class="fc" id="L124">  }</span>
+<span class="fc" id="L119">    } catch (SdkException ex) {</span>
+<span class="fc" id="L120">      throw new BlobStorageException(&quot;Could not remove blobs&quot;, ex);</span>
+<span class="fc" id="L121">    }</span>
+<span class="fc" id="L122">    log.info(&quot;Removed {} blobs&quot;, keys.size());</span>
+<span class="fc" id="L123">  }</span>
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+    <link rel="stylesheet" type="text/css" href="../style.css">
+</head>
+<body>
+
+
+<h1>CreateProductCommand.java</h1>
+
+<table class="src">
+
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_1'/>
+1
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_1'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>/**********</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_2'/>
+2
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_2'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> This project is free software; you can redistribute it and/or modify it under</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_3'/>
+3
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_3'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> the terms of the GNU General Public License as published by the</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_4'/>
+4
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_4'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> Free Software Foundation; either version 3.0 of the License, or (at your</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_5'/>
+5
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_5'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> option) any later version. (See &#60;https://www.gnu.org/licenses/gpl-3.0.html&#62;.)</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_6'/>
+6
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_6'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_7'/>
+7
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_7'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> This project is distributed in the hope that it will be useful, but WITHOUT</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_8'/>
+8
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_8'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_9'/>
+9
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_9'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> FOR A PARTICULAR PURPOSE.  See the GNU General Public License for</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_10'/>
+10
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_10'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> more details.</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_11'/>
+11
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_11'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_12'/>
+12
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_12'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> You should have received a copy of the GNU General Public License</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_13'/>
+13
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_13'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> along with this project; if not, write to the Free Software Foundation, Inc.,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_14'/>
+14
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_14'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_15'/>
+15
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_15'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''> **********/</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_16'/>
+16
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_16'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>// Copyright (c) 2026-2027 Sergio Exposito.  All rights reserved.              </span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_17'/>
+17
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_17'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_18'/>
+18
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_18'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>package com.example.demo.application.services.model;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_19'/>
+19
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_19'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_20'/>
+20
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_20'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>import lombok.Builder;</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_21'/>
+21
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_21'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''></span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_22'/>
+22
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_22'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>// Application-layer command for ProductService.create (D3). An immutable record with the 17</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_23'/>
+23
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_23'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>// request fields is preferred over positional parameters (the Brand/Dispensary precedent):</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_24'/>
+24
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_24'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>// see design.md D3 for the rationale. This type intentionally does not depend on</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_25'/>
+25
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_25'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>// jakarta.validation or io.swagger, keeping the presentation DTO out of the application layer.</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_26'/>
+26
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_26'></a>
+<span>
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class=''>@Builder</span></pre></td></tr>
+
+<tr>
+<td class='covered'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_27'/>
+27
+</td>
+<td class='killed'>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_27'>17</a>
+<span>
+1. &#60;init&#62; : Removed assignment to member variable cbd &rarr; KILLED<br/>
+2. &#60;init&#62; : Removed assignment to member variable categoryId &rarr; KILLED<br/>
+3. &#60;init&#62; : Removed assignment to member variable subcategoryId &rarr; KILLED<br/>
+4. &#60;init&#62; : Removed assignment to member variable enabled &rarr; KILLED<br/>
+5. &#60;init&#62; : Removed assignment to member variable brandId &rarr; KILLED<br/>
+6. &#60;init&#62; : Removed assignment to member variable isCoreProduct &rarr; KILLED<br/>
+7. &#60;init&#62; : Removed assignment to member variable approved &rarr; KILLED<br/>
+8. &#60;init&#62; : Removed assignment to member variable description &rarr; KILLED<br/>
+9. &#60;init&#62; : Removed assignment to member variable collectionId &rarr; KILLED<br/>
+10. &#60;init&#62; : Removed assignment to member variable thc &rarr; KILLED<br/>
+11. &#60;init&#62; : Removed assignment to member variable contentValue &rarr; KILLED<br/>
+12. &#60;init&#62; : Removed assignment to member variable contentUnitId &rarr; KILLED<br/>
+13. &#60;init&#62; : Removed assignment to member variable ocpc &rarr; KILLED<br/>
+14. &#60;init&#62; : Removed assignment to member variable title &rarr; KILLED<br/>
+15. &#60;init&#62; : Removed assignment to member variable strainId &rarr; KILLED<br/>
+16. &#60;init&#62; : Removed assignment to member variable formatValue &rarr; KILLED<br/>
+17. &#60;init&#62; : Removed assignment to member variable formatUnitId &rarr; KILLED<br/>
+
+</span>
+</span>
+</td>
+<td class='covered'><pre><span  class='killed'>public record CreateProductCommand(</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_28'/>
+28
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_28'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    String ocpc,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_29'/>
+29
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_29'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    String title,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_30'/>
+30
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_30'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    String description,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_31'/>
+31
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_31'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Long collectionId,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_32'/>
+32
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_32'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Long categoryId,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_33'/>
+33
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_33'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Long subcategoryId,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_34'/>
+34
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_34'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Long brandId,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_35'/>
+35
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_35'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Long strainId,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_36'/>
+36
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_36'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Integer formatValue,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_37'/>
+37
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_37'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Long formatUnitId,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_38'/>
+38
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_38'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Integer contentValue,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_39'/>
+39
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_39'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Long contentUnitId,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_40'/>
+40
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_40'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Boolean isCoreProduct,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_41'/>
+41
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_41'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Boolean approved,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_42'/>
+42
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_42'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Integer thc,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_43'/>
+43
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_43'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Integer cbd,</span></pre></td></tr>
+
+<tr>
+<td class='na'>
+<a name='org.pitest.mutationtest.report.html.SourceFile@506239b4_44'/>
+44
+</td>
+<td class=''>
+<span class='pop'>
+<a href='#grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_44'></a>
+<span>
+</span>
+</span>
+</td>
+<td class=''><pre><span  class=''>    Boolean enabled) {}</span></pre></td></tr>
+
+
+
+<tr><td></td><td></td><td><h2>Mutations</h2></td></tr>
+
+<tr>
+<td><a href='#org.pitest.mutationtest.report.html.SourceFile@506239b4_27'>27</a></td> 
+<td></td>
+<td>
+
+<a name='grouporg.pitest.mutationtest.report.html.SourceFile@506239b4_27'/> 
+
+<p class='KILLED'><span class='pop'>1.<span><b>1</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn201_when_validRequest()]</span></span> Removed assignment to member variable cbd &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>2.<span><b>2</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_categoryDoesNotExist()]</span></span> Removed assignment to member variable categoryId &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>3.<span><b>3</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_subcategoryDoesNotExist()]</span></span> Removed assignment to member variable subcategoryId &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>4.<span><b>4</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_persistFalse_when_flagsAreExplicitlyFalse()]</span></span> Removed assignment to member variable enabled &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>5.<span><b>5</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_formatUnitDoesNotExist()]</span></span> Removed assignment to member variable brandId &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>6.<span><b>6</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_persistFalse_when_flagsAreExplicitlyFalse()]</span></span> Removed assignment to member variable isCoreProduct &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>7.<span><b>7</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_persistFalse_when_flagsAreExplicitlyFalse()]</span></span> Removed assignment to member variable approved &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>8.<span><b>8</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn201_when_validRequest()]</span></span> Removed assignment to member variable description &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>9.<span><b>9</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_collectionDoesNotExist()]</span></span> Removed assignment to member variable collectionId &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>10.<span><b>10</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn201_when_validRequest()]</span></span> Removed assignment to member variable thc &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>11.<span><b>11</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn201_when_validRequest()]</span></span> Removed assignment to member variable contentValue &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>12.<span><b>12</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_contentUnitDoesNotExist()]</span></span> Removed assignment to member variable contentUnitId &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>13.<span><b>13</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn201_when_validRequest()]</span></span> Removed assignment to member variable ocpc &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>14.<span><b>14</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn201_when_validRequest()]</span></span> Removed assignment to member variable title &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>15.<span><b>15</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_formatUnitDoesNotExist()]</span></span> Removed assignment to member variable strainId &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>16.<span><b>16</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn201_when_validRequest()]</span></span> Removed assignment to member variable formatValue &rarr; KILLED</span>
+</div> <p class='KILLED'><span class='pop'>17.<span><b>17</b><br/><b>Location : </b>&#60;init&#62;<br/><b>Killed by : </b>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_formatUnitDoesNotExist()]</span></span> Removed assignment to member variable formatUnitId &rarr; KILLED</span>
+</div> 
+</td>
+</tr>
+
+</table>
+
+
+<h2>Active mutators</h2>
+<ul>
+<li class='mutator'>CONDITIONALS_BOUNDARY</li>
+<li class='mutator'>CONSTRUCTOR_CALLS</li>
+<li class='mutator'>EMPTY_RETURNS</li>
+<li class='mutator'>EXPERIMENTAL_ARGUMENT_PROPAGATION</li>
+<li class='mutator'>EXPERIMENTAL_BIG_DECIMAL</li>
+<li class='mutator'>EXPERIMENTAL_BIG_INTEGER</li>
+<li class='mutator'>EXPERIMENTAL_MEMBER_VARIABLE</li>
+<li class='mutator'>EXPERIMENTAL_NAKED_RECEIVER</li>
+<li class='mutator'>EXPERIMENTAL_SWITCH</li>
+<li class='mutator'>FALSE_RETURNS</li>
+<li class='mutator'>INCREMENTS</li>
+<li class='mutator'>INLINE_CONSTS</li>
+<li class='mutator'>INVERT_NEGS</li>
+<li class='mutator'>MATH</li>
+<li class='mutator'>NEGATE_CONDITIONALS</li>
+<li class='mutator'>NON_VOID_METHOD_CALLS</li>
+<li class='mutator'>NULL_RETURNS</li>
+<li class='mutator'>PRIMITIVE_RETURNS</li>
+<li class='mutator'>REMOVE_CONDITIONALS_EQUAL_ELSE</li>
+<li class='mutator'>REMOVE_CONDITIONALS_EQUAL_IF</li>
+<li class='mutator'>REMOVE_CONDITIONALS_ORDER_ELSE</li>
+<li class='mutator'>REMOVE_CONDITIONALS_ORDER_IF</li>
+<li class='mutator'>REMOVE_INCREMENTS</li>
+<li class='mutator'>TRUE_RETURNS</li>
+<li class='mutator'>VOID_METHOD_CALLS</li>
+
+</ul>
+
+<h2>Tests examined</h2>
+<ul>
+<li>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn409_when_serviceThrowsConflict()] (5 ms)</li><li>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn404_when_serviceThrowsNotFound()] (5 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwConflict_when_ocpcAlreadyUsedByLiveProduct()] (1 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwConflict_when_ocpcDuplicatedAndBrandUnknown()] (2 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_collectionDoesNotExist()] (2 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_categoryDoesNotExist()] (3 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_subcategoryDoesNotExist()] (3 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_formatUnitDoesNotExist()] (2 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_brandDoesNotExist()] (2 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_contentUnitDoesNotExist()] (2 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_taxonomyIncoherentAndContentUnitUnknown()] (3 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwConflict_when_subcategoryBelongsToAnotherCategory()] (3 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_throwNotFound_when_strainDoesNotExist()] (5 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_continueCreation_when_subcategoryBelongsToSuppliedCategory()] (3 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_propagateException_when_saveFails()] (4 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_persistFalse_when_flagsAreExplicitlyFalse()] (2 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_notTransposeIsCoreProductAndEnabled_when_theirValuesDiffer()] (3 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_persistNulls_when_optionalAttributesAreOmitted()] (2 ms)</li><li>com.example.demo.application.services.ProductServiceTests.[engine:junit-jupiter]/[class:com.example.demo.application.services.ProductServiceTests]/[method:should_persistProductOnce_when_commandIsValid()] (3 ms)</li><li>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn201_when_titleIsExactlyAtMaxLength()] (5 ms)</li><li>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn201_when_ocpcIsExactlyAtMaxLength()] (5 ms)</li><li>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldNotTransposeIsCoreProductAndEnabled_when_theirValuesDiffer()] (10 ms)</li><li>com.example.demo.presentation.controllers.ProductControllerTests.[engine:junit-jupiter]/[class:com.example.demo.presentation.controllers.ProductControllerTests]/[method:create_shouldReturn201_when_validRequest()] (6 ms)</li>
+</ul>
+
+<br/>
+
+Report generated by <a href='https://pitest.org'>PIT</a> 1.30.2 <a href='https://github.com/sponsors/hcoles'>support</a>
+
+</body>
+</html>

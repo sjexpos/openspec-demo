@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">openspec-demo</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.presentation.controllers</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">/**********
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">openspec-demo</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.presentation.controllers</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">/**********
  This project is free software; you can redistribute it and/or modify it under
  the terms of the GNU General Public License as published by the
  Free Software Foundation; either version 3.0 of the License, or (at your
@@ -109,34 +109,42 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
   @ExceptionHandler(BlobStorageException.class)
   public ResponseEntity&lt;ErrorResponse&gt; handleBlobStorage(
       BlobStorageException ex, HttpServletRequest request) {
-<span class="nc" id="L112">    log.error(&quot;Blob storage operation failed&quot;, ex);</span>
-<span class="nc" id="L113">    List&lt;FieldError&gt; fieldErrors =</span>
-<span class="nc" id="L114">        List.of(new FieldError(&quot;general&quot;, &quot;Blob storage is currently unavailable&quot;));</span>
-<span class="nc" id="L115">    return build(HttpStatus.BAD_GATEWAY, request, fieldErrors);</span>
+<span class="nc bnc" id="L112" title="All 2 branches missed.">    if (log.isDebugEnabled()) {</span>
+<span class="nc" id="L113">      log.error(&quot;Blob storage operation failed&quot;, ex);</span>
+    } else {
+<span class="nc" id="L115">      log.error(&quot;Blob storage operation failed: &quot; + ex.getLocalizedMessage());</span>
+    }
+<span class="nc" id="L117">    List&lt;FieldError&gt; fieldErrors =</span>
+<span class="nc" id="L118">        List.of(new FieldError(&quot;general&quot;, &quot;Blob storage is currently unavailable&quot;));</span>
+<span class="nc" id="L119">    return build(HttpStatus.BAD_GATEWAY, request, fieldErrors);</span>
   }
 
   @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
   public ResponseEntity&lt;ErrorResponse&gt; handleMethodNotSupported(
       HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
-<span class="nc" id="L121">    List&lt;FieldError&gt; fieldErrors = List.of(new FieldError(&quot;general&quot;, &quot;Method not allowed&quot;));</span>
-<span class="nc" id="L122">    return build(HttpStatus.METHOD_NOT_ALLOWED, request, fieldErrors);</span>
+<span class="nc" id="L125">    List&lt;FieldError&gt; fieldErrors = List.of(new FieldError(&quot;general&quot;, &quot;Method not allowed&quot;));</span>
+<span class="nc" id="L126">    return build(HttpStatus.METHOD_NOT_ALLOWED, request, fieldErrors);</span>
   }
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity&lt;ErrorResponse&gt; handleGeneric(Exception ex, HttpServletRequest request) {
-<span class="nc" id="L127">    log.error(&quot;An unexpected error occurred&quot;, ex);</span>
-<span class="nc" id="L128">    List&lt;FieldError&gt; fieldErrors =</span>
-<span class="nc" id="L129">        List.of(new FieldError(&quot;general&quot;, &quot;An unexpected error occurred&quot;));</span>
-<span class="nc" id="L130">    return build(HttpStatus.INTERNAL_SERVER_ERROR, request, fieldErrors);</span>
+<span class="nc bnc" id="L131" title="All 2 branches missed.">    if (log.isDebugEnabled()) {</span>
+<span class="nc" id="L132">      log.error(&quot;An unexpected error occurred&quot;, ex);</span>
+    } else {
+<span class="nc" id="L134">      log.error(&quot;An unexpected error occurred: &quot; + ex.getLocalizedMessage());</span>
+    }
+<span class="nc" id="L136">    List&lt;FieldError&gt; fieldErrors =</span>
+<span class="nc" id="L137">        List.of(new FieldError(&quot;general&quot;, &quot;An unexpected error occurred&quot;));</span>
+<span class="nc" id="L138">    return build(HttpStatus.INTERNAL_SERVER_ERROR, request, fieldErrors);</span>
   }
 
   private ResponseEntity&lt;ErrorResponse&gt; build(
       HttpStatus status, HttpServletRequest request, List&lt;FieldError&gt; errors) {
-<span class="fc" id="L135">    return ResponseEntity.status(status).body(buildError(status, request.getRequestURI(), errors));</span>
+<span class="fc" id="L143">    return ResponseEntity.status(status).body(buildError(status, request.getRequestURI(), errors));</span>
   }
 
   private ErrorResponse buildError(HttpStatus status, String path, List&lt;FieldError&gt; errors) {
-<span class="fc" id="L139">    return new ErrorResponse(Instant.now().toString(), status.value(), path, errors);</span>
+<span class="fc" id="L147">    return new ErrorResponse(Instant.now().toString(), status.value(), path, errors);</span>
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

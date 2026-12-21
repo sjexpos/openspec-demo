@@ -142,11 +142,10 @@ public class ProductServiceImpl implements ProductService {
       JpaRepository&lt;T, Long&gt; repository, Long id, String referenceName) {
 <span class="fc" id="L143">    return repository</span>
 <span class="fc" id="L144">        .findById(id)</span>
-<span class="fc" id="L145">        .orElseThrow(</span>
-            () -&gt; {
-<span class="fc" id="L147">              log.warn(&quot;Rejected product creation: {} not found with ID: {}&quot;, referenceName, id);</span>
-<span class="fc" id="L148">              return new NotFoundException(referenceName + &quot; not found with ID: &quot; + id);</span>
-            });
+<span class="fc" id="L145">        .orElseThrow(() -&gt; {</span>
+<span class="fc" id="L146">          log.warn(&quot;Rejected product creation: {} not found with ID: {}&quot;, referenceName, id);</span>
+<span class="fc" id="L147">          return new NotFoundException(referenceName + &quot; not found with ID: &quot; + id);</span>
+        });
   }
 }
-</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
