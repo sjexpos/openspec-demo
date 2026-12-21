@@ -822,8 +822,8 @@
                         </goals>
                         <configuration>
                             <target>
-                                <copy todir="${project.basedir}/target/site">
-                                    <fileset dir="target" includes="spotbugs.html" erroronmissingdir="false"/>
+                                <copy todir="${project.build.directory}/site">
+                                    <fileset dir="${project.build.directory}/reports" includes="spotbugs.html" erroronmissingdir="false"/>
                                 </copy>
                             </target>
                         </configuration>
@@ -851,13 +851,13 @@
                     <dependency>
                         <groupId>org.apache.groovy</groupId>
                         <artifactId>groovy</artifactId>
-                        <version>4.0.22</version>
+                        <version>${groovy.version}</version>
                         <scope>runtime</scope>
                     </dependency>
                     <dependency>
                         <groupId>org.apache.groovy</groupId>
                         <artifactId>groovy-json</artifactId>
-                        <version>4.0.22</version>
+                        <version>${groovy.version}</version>
                         <scope>runtime</scope>
                     </dependency>
                 </dependencies>

@@ -30,6 +30,7 @@ flowchart TD
     subgraph Native["Native Build"]
         nativebuild["🏗️ Build code to native<br/>graalvm-community"]
         nativeimg["🐳 Create & publish docker native image<br/>Dockerfile.native"]
+        testnativeimg["⚙️ Test docker native images<br/>verify-images.yaml"]
     end
 
     subgraph Docker["Docker"]
@@ -44,16 +45,15 @@ flowchart TD
     check --> sonar
     pitest --> sonar
     pitest --> vuln
-    sonar --> site
     pitest --> site
+    sonar --> site
     site --> cov
     site --> rep
     sonar --> buildimg
     vuln --> buildimg
-    check --> nativebuild --> nativeimg
+    check --> nativebuild --> nativeimg --> testnativeimg
     buildimg --> scanimg
     buildimg --> testimg
-    nativeimg --> testimg
 
     build -.-> cleanup
     unit -.-> cleanup
@@ -63,12 +63,13 @@ flowchart TD
     cov -.-> cleanup
     buildimg -.-> cleanup
     testimg -.-> cleanup
+    testnativeimg -.-> cleanup
 ```
 
 ### Conditional behavior
 
-- `create-site` runs `mvn site`, and `publish-reports` runs only on `DEFAULT_BRANCH`.
-- `build-native-app` builds the native executable with GraalVM (`graalvm-community`), and `build-docker-native-image` publishes the `-native` image from `Dockerfile.native`.
-- `build-docker-image` and `run-docker-vulnerability-scan` skip steps when `matrix.file == '_'` (no images configured).
-- `test-docker-image` runs after both JVM and native images are built and reuses `verify-images.yaml` with `secrets: inherit`.
-- `delete-unused-artifact` waits for every job producing artifacts (including `test-docker-image`) and deletes them.
+- `create-site` runs `mvn site` only on `DEFAULT_BRANCH`, and `publish-reports` runs only on `DEFAULT_BRANCH`.
+- `build-native-app` builds the native executable with GraalVM (`graalvm-community`), `build-docker-native-image` publishes the `-native` image from `Dockerfile.native`, and `test-docker-native-image` tests it using `verify-images.yaml`.
+- `build-docker-image` skips downloading compiled sources when `matrix.file == '_'` (no images configured).
+- `test-docker-image` runs after the JVM image is built and reuses `verify-images.yaml` with `secrets: inherit`.
+- `delete-unused-artifact` waits for every job producing artifacts (`build-app`, `run-unit-tests`, `run-int-tests`, `run-pitest`, `create-site`, `publish-coverage`, `build-docker-image`, `test-docker-image`, `test-docker-native-image`) and deletes them.
