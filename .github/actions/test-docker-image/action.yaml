@@ -20,9 +20,10 @@ inputs:
     type: string
     required: true
   platform:
-    description: "Platform"
+    description: "Platform; empty uses the runner architecture"
     type: string
-    required: true
+    required: false
+    default: ''
 
 runs:
   using: "composite"
@@ -35,18 +36,26 @@ runs:
         password: ${{ inputs.registry_token }}
     - name: Set up QEMU
       uses: docker/setup-qemu-action@v3
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
+    - name: Resolve platform option
+      shell: bash
+      env:
+        PLATFORM: ${{ inputs.platform }}
+      run: |
+        if [ -n "$PLATFORM" ]; then
+          echo "PLATFORM_ARGS=--platform $PLATFORM" >> "$GITHUB_ENV"
+        else
+          echo "PLATFORM_ARGS=" >> "$GITHUB_ENV"
+        fi
     - name: Download image ${{ inputs.image }}:${{ inputs.tag }} ${{ inputs.platform }}
       shell: bash
       run: |
         echo "Downloading ${{ inputs.image }} in platform ${{ inputs.platform }}..."
-        docker pull --platform ${{ inputs.platform }} ${{ inputs.image }}:${{ inputs.tag }}
+        docker pull $PLATFORM_ARGS ${{ inputs.image }}:${{ inputs.tag }}
     - name: Test image ${{ inputs.image }}:${{ inputs.tag }} ${{ inputs.platform }}
       shell: bash
       run: |
         echo "Run test in ${{ inputs.image }}..."
-        docker run -d --rm --name tested-service --network host --platform ${{ inputs.platform }} \
+        docker run -d --rm --name tested-service --network host $PLATFORM_ARGS \
                -e JAVA_XMS=256m \
                -e JAVA_XMX=1g \
                -e SERVER_PORT=7070 \

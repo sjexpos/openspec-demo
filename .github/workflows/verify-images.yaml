@@ -13,10 +13,10 @@ on:
         required: false
         default: '["_"]'
       platforms:
-        description: 'List of platforms'
+        description: 'Comma-separated list of platforms; empty uses the runner architecture'
         required: false
         type: string
-        default: linux/amd64, linux/arm64
+        default: 'linux/amd64, linux/arm64'
       tag:
         description: 'Images tag'
         required: false
@@ -41,7 +41,11 @@ jobs:
         env:
           RAW_PLATFORMS: ${{ inputs.platforms }}
         run: |
-          JSON_ARRAY=$(echo "$RAW_PLATFORMS" | jq -Rc 'split(",") | map(gsub("^\\s+|\\s+$"; ""))')
+          JSON_ARRAY=$(echo "$RAW_PLATFORMS" | jq -Rc '
+            split(",")
+            | map(gsub("^\\s+|\\s+$"; ""))
+            | map(select(length > 0))
+            | if length == 0 then [""] else . end')
           echo "platforms=$JSON_ARRAY" >> $GITHUB_OUTPUT
     outputs:
       platforms: ${{ steps.convert-platforms.outputs.platforms }}

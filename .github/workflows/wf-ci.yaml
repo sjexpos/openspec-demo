@@ -517,6 +517,18 @@ jobs:
         with:
           sarif_file: snyk.sarif
 
+  test-docker-image:
+    name: ⚙️ Test docker images
+    needs: [ build-docker-image ]
+    uses: ./.github/workflows/verify-images.yaml
+    secrets: inherit
+    with:
+      images: '[ "${{ inputs.DOCKER_IMAGE }}" ]'
+      platforms: ${{ inputs.PLATFORMS }}
+      tag: ${{ inputs.DOCKER_TAG }}
+      JAVA_DIST: ${{ inputs.JAVA_DIST }}
+      JAVA_VERSION: ${{ inputs.JAVA_VERSION }}
+
   build-native-app:
     name: 🏗️ Build code to native
     needs: [check-styling]
@@ -553,16 +565,16 @@ jobs:
           image_extra_tag: ${{ github.event_name != 'pull_request' && github.sha || '' }}
           context: ./
           dockerfile: ./Dockerfile.native
-          platforms: ${{ inputs.PLATFORMS }}
+          platforms: ''
 
-  test-docker-image:
+  test-docker-native-image:
     name: ⚙️ Test docker images
-    needs: [ build-docker-image, build-docker-native-image ]
+    needs: [ build-docker-native-image ]
     uses: ./.github/workflows/verify-images.yaml
     secrets: inherit
     with:
-      images: '[ "${{ inputs.DOCKER_IMAGE }}", "${{ inputs.DOCKER_IMAGE }}-native" ]'
-      platforms: ${{ inputs.PLATFORMS }}
+      images: '[ "${{ inputs.DOCKER_IMAGE }}-native" ]'
+      platforms: ''
       tag: ${{ inputs.DOCKER_TAG }}
       JAVA_DIST: ${{ inputs.JAVA_DIST }}
       JAVA_VERSION: ${{ inputs.JAVA_VERSION }}
@@ -570,7 +582,7 @@ jobs:
   delete-unused-artifact:
     name: 🧹 Delete unused artifact
     # build-app, run-unit-tests, run-int-tests, run-pitest and create-site are needed as dependencies because it is using outputs from those jobs
-    needs: [build-app, run-unit-tests, run-int-tests, run-pitest, create-site, publish-coverage, build-docker-image, test-docker-image]
+    needs: [build-app, run-unit-tests, run-int-tests, run-pitest, create-site, publish-coverage, build-docker-image, test-docker-image, test-docker-native-image]
     runs-on: ubuntu-24.04
     steps:
       - name: Delete compiled sources
