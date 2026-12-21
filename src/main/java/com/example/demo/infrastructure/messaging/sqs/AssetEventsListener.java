@@ -18,19 +18,8 @@
 package com.example.demo.infrastructure.messaging.sqs;
 
 import com.amazonaws.services.lambda.runtime.events.S3Event;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
-/**
- * Seam listener for asset events. Logs receipt and delegates to a hook; KAN-13 replaces the body
- * with {@code BlobUploadEvent} derivation plus confirmation. No business handling and no database
- * access in this slice.
- */
-@Slf4j
-@Component
-public class AssetEventsListener {
+public interface AssetEventsListener {
 
-  public void onAssetEvent(S3Event event) {
-    log.debug("Received asset event with {} record(s)", event.getRecords().size());
-  }
+  void onAssetEvent(S3Event event);
 }

@@ -38,6 +38,7 @@ runs:
   using: "composite"
   steps:
     - name: Set up QEMU
+      if: ${{ inputs.platforms != '' }}
       uses: docker/setup-qemu-action@v4.2.0
     - name: Install cosign
       uses: sigstore/cosign-installer@v4.1.2
@@ -81,7 +82,18 @@ runs:
         if [ -n "$IMAGE_EXTRA_TAG" ]; then
           echo "$IMAGE_NAME:$IMAGE_EXTRA_TAG"
         fi
-    - name: Build and push
+    - name: Build and push (multi platform)
+      if: ${{ inputs.platforms != '' }}
+      uses: docker/build-push-action@v7.3.0
+      with:
+        context: ${{ inputs.context }}
+        file: ${{ inputs.dockerfile }}
+        platforms: ${{ inputs.platforms }}
+        push: true
+        tags: ${{ env.TAGS }}
+        labels: ${{ steps.meta.outputs.labels }}
+    - name: Build and push (only local arch)
+      if: ${{ inputs.platforms == '' }}
       uses: docker/build-push-action@v7.3.0
       with:
         context: ${{ inputs.context }}

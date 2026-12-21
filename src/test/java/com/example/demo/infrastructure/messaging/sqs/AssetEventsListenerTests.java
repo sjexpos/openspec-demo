@@ -32,7 +32,7 @@ class AssetEventsListenerTests {
   @Test
   void should_completeWithoutThrow_when_listenerReceivesEvent() {
     // Arrange
-    AssetEventsListener listener = new AssetEventsListener();
+    AssetEventsListener listener = new AssetEventsListenerBean();
     S3Event event = new S3Event(List.of());
 
     // Act + Assert
