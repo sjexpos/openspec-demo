@@ -1,15 +1,23 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
-<project>
+<?xml version="1.0" encoding="UTF-8"?>
+<site xmlns="http://maven.apache.org/SITE/2.1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://maven.apache.org/SITE/2.1.0 https://maven.apache.org/xsd/site-2.1.0.xsd"
+      name="openspec-demo">
+  <skin>
+    <groupId>org.apache.maven.skins</groupId>
+    <artifactId>maven-fluido-skin</artifactId>
+    <version>2.1.0</version>
+  </skin>
   <body>
     <menu ref="parent"/>
     <menu ref="reports"/>
     <menu name="custom">
-      <item name="Surefire" href="surefire-report.html" />
-      <item name="Failsafe" href="failsafe-report.html" />
+      <item name="Surefire" href="surefire.html" />
+      <item name="Failsafe" href="failsafe.html" />
       <item name="JaCoCo (Merged)" href="jacoco-merged/index.html" />
       <item name="PIT Test Report" href="pit-reports/index.html" />
       <item name="Spotbugs" href="spotbugs.html"/>
       <item name="Sonar" href="sonar-metrics.html"/>
     </menu>
   </body>
-</project>
+</site>

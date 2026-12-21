@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        file: [ "sjexpossdd/openspec-demo" ]
+        file: [ "sjexpossdd/openspec-demo", "sjexpossdd/openspec-demo-native" ]
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Split image name, context, dockerfile
@@ -19,7 +19,7 @@ jobs:
           triple="${{ matrix.file }}"
           image_name=$(echo $triple | awk -F ";" '{print $1}')
           echo "image_name=$image_name" >> $GITHUB_ENV
-      - name: Delete tag pr-${{ github.event.number }}
+      - name: Delete ${{ env.image_name }} tag pr-${{ github.event.number }}
         uses: ./.github/actions/docker-delete-tag
         with:
           registry_user: ${{ secrets.DOCKERHUB_USERNAME }}
