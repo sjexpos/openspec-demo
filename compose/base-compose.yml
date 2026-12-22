@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: 'postgres:14.4'
+    container_name: postgres
+    restart: no
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_DB: ${DB_NAME:-postgres}
+    ports:
+      - ${DB_PORT:-5432}:5432
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -d postgres -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  localstack:
+    image: 'localstack/localstack:4.3.0'
+    container_name: localstack
+    restart: no
+    ports:
+      - "127.0.0.1:${LOCALSTACK_PORT:-4566}:4566"   # LocalStack Gateway
+      # - "127.0.0.1:4510-4559:4510-4559"  # external services port range
+    environment:
+      # LocalStack configuration: https://docs.localstack.cloud/references/configuration/
+      - DEBUG=${DEBUG:-0}
+      - IMAGE_NAME=localstack/localstack:4.3.0
+      - S3_SKIP_SIGNATURE_VALIDATION=0
+    healthcheck:
+      test: >-
+        curl -sf localhost:4566/_localstack/init/ready | grep -q '"completed": true,'
+      interval: 10s
+      timeout: 10s
+      retries: 3
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+
+  oauth0mock:
+    image: wiremock/wiremock:3.13.3-1-alpine
+    container_name: oauth0mock
+    restart: no
+    ports:
+      - "${OAUTH0MOCK_PORT:-6060}:8080"
+    command: ["--global-response-templating", "--verbose"]
+    volumes:
+      - ./wiremock/oauth0mock:/home/wiremock/mappings:ro
