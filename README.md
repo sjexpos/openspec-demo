@@ -141,12 +141,23 @@ openspec-demo/
 |       ├── site.xml                      # site maven plugin configuration
 |       └── sonar-report.groovy           # Groovy script to add sonar report in site generation
 │
-├── 📁 compose/                           # Docker compose scripts
-|   ├── docker-compose-sonar-init.sh      # Sonar container initialization
-|   ├── docker-compose.yml                # Services containerization
+├── 📁 support/                           # Development and CI helper scripts
+|   ├── 📁 wiremock/                      # wiremock configuration for development external services
+|   |    └── 📁 oauth0mock                # mocked endpoint for OAuth0 services 
+|   ├── dev-run-e2e.sh                    # Start application from jar file and run end to end tests
+|   ├── dev-sonar-init.sh                 # Sonar container initialization
+|   ├── dev-tools.yml                     # Docker compose with dev tools
+|   ├── docker-compose-ci-itests.yml      # Services containerization which are run in github workflow wf-ci.yaml
+|   ├── docker-compose-dev.yml            # Services containerization which are run for local development
+|   ├── docker-compose-e2e.yml            # Services containerization which are run for end2end testing (locally and CI)
+|   ├── docker-compose-factory.yml        # Services containerization which are run for Agentic factories
+|   ├── e2e-runner-cmd.sh                 # Scrit which runs inside Robot container which is trigered from `e2e-runner.sh`
+|   ├── e2e-runner.sh                     # Script to start Robot framework in docker and run end 2 end tests (locally and CI)
+|   ├── external-services.yml             # Docker compose with external services which are used by the application in runtime (real and mocked)
 |   ├── localstack-resources.yml          # AWS Cloud Formation stack with resource for development
 |   ├── postgres-database.sql             # SQL script to create tables
 |   ├── postgres-users.sql                # SQL script to create users
+|   ├── requirements.txt                  # Python libraries which are installed inside Robot container
 |   └── wait-for-it.sh                    # Helper script to wait for a service is running
 │
 ├── 📁 docs/                              # Project documentation
@@ -181,6 +192,7 @@ openspec-demo/
 ├── CLAUDE.md                             # Claude Code instructions file
 ├── .coderabbit.yaml                      # Coderabbit code review configuration for Github
 ├── Dockerfile                            # Containerization for this application
+├── Dockerfile.native                     # Containerization for this application (native version)
 ├── Makefile                              # Make configuration with goals for common tasks
 ├── LICENSE                               # License file
 ├── license-header.txt                    # Header to use in all java source files

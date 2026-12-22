@@ -63,8 +63,8 @@ runs:
                -e SPRING_DATASOURCE_HOST=localhost \
                -e SPRING_DATASOURCE_PORT=2345 \
                -e SPRING_DATASOURCE_DBNAME=demo_e2e \
-               -e SPRING_DATASOURCE_USERNAME=admin \
-               -e SPRING_DATASOURCE_PASSWORD=secret \
+               -e SPRING_DATASOURCE_USERNAME=postgres \
+               -e SPRING_DATASOURCE_PASSWORD=postgres \
                -e AWS_REGION=us-east-1 \
                -e AWS_ENDPOINT_URL=http://localhost:4444 \
                -e AWS_ACCESS_KEY_ID=test \
@@ -73,16 +73,10 @@ runs:
                -e AWS_S3_BUCKET=testing-e2e-assets \
                -e AWS_SQS_ASSETS_EVENTS_QUEUE=testing-e2e-assets-events-queue \
               ${{ inputs.image }}:${{ inputs.tag }}
-        echo "Waiting for service localhost:7070..."
-        .github/actions/test-docker-image/wait-for-it.sh -h localhost -p 7070 -t 300 -- echo "Service is running!"
-        sleep 10s
     - name: Running E2E tests
       shell: bash
       run: |
-        docker run --rm --name e2e-runner --network host \
-            -v ./src/e2e:/e2e \
-            -v ./target:/target python:3.15.3-slim \
-          /e2e/e2e-runner.sh
+        ./support/e2e-runner.sh
     - name: Show logs if failure
       if: failure()
       shell: bash

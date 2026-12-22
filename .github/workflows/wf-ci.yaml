@@ -136,38 +136,6 @@ jobs:
     name: ⚙️ Run Integration Tests
     needs: [run-unit-tests]
     runs-on: ubuntu-24.04
-    services:
-      postgres:
-        image: postgres:14.4
-        ports:
-          - 5432:5432
-        credentials:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-      localstack:
-        image: localstack/localstack:4.3.0
-        ports:
-          - 4566:4566
-        credentials:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-        env:
-          DEBUG: 0
-          S3_SKIP_SIGNATURE_VALIDATION: 0
-        options: >-
-          --health-cmd "curl -f http://localhost:4566/_localstack/health"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download unit tested sources
@@ -181,12 +149,25 @@ jobs:
           distribution: '${{ inputs.JAVA_DIST }}'
           cache: maven
           cache-dependency-path: pom.xml
+      - name: Log into dockerhub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Start containers
+        shell: bash
+        run: |
+          docker compose -f ./support/docker-compose-ci-itests.yml up -d --wait
       - name: Provisioning resources
         run: |
           ls -al
           make init
       - name: Testing code
         run: mvn -Dsurefire.skip=true -Dfailsafe.skip=false -Dpitest.skip=true --batch-mode verify
+      - name: Stop containers
+        if: always()
+        run:  |
+          docker compose -f ./support/docker-compose-ci-itests.yml down -v
       - name: Upload integration tested sources
         id: upload-int-tested-sources
         uses: actions/upload-artifact@v7.0.1

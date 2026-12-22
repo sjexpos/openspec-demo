@@ -127,39 +127,16 @@ jobs:
     if: ${{ github.event.label.name == 'sdd-implement' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360 # 6hs - max github timeout in no self-hosted
-    services:
-      postgres:
-        image: postgres:14.4
-        ports:
-          - 5432:5432
-        credentials:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-      localstack:
-        image: localstack/localstack:4.3.0
-        ports:
-          - 4566:4566
-        credentials:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-        env:
-          DEBUG: 0
-          S3_SKIP_SIGNATURE_VALIDATION: 0
-        options: >-
-          --health-cmd "curl -f http://localhost:4566/_localstack/health"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     steps:
+      - name: Log into dockerhub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Start containers
+        shell: bash
+        run: |
+          docker compose -f ./support/docker-compose-factory.yml up -d --wait
       - name: Override ssh submodules to https with PAT (Personal Access Token)
         run: |
           git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "git@github.com:"
@@ -222,38 +199,10 @@ jobs:
           distribution: 'temurin'
           cache: maven
           cache-dependency-path: pom.xml
-      - name: Provision LocalStack resources
-        env:
-          AWS_ACCESS_KEY_ID: test
-          AWS_SECRET_ACCESS_KEY: test
-          AWS_REGION: us-east-1
+      - name: Provisioning resources
         run: |
-          echo "Waiting for LocalStack to be ready"
-          for i in $(seq 1 30); do
-            if curl -sf http://localhost:4566/_localstack/health > /dev/null; then
-              echo "LocalStack is ready."
-              break
-            fi
-            echo "Waiting..."
-            sleep 2
-          done
-          aws cloudformation deploy \
-            --template-file ./compose/localstack-resources.yml \
-            --stack-name testing-stack \
-            --capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM \
-            --parameter-overrides Environment=testing \
-            --endpoint-url http://localhost:4566 \
-            --region us-east-1
-
-      - name: Ejecutar psql
-        run: |
-          psql -v ON_ERROR_STOP=1 --host localhost --username "postgres" --dbname "postgres" -f ./compose/postgres-resources.sql
-        env:
-          PGPASSWORD: postgres
-      - name: Provision 'demo' database
-        run: |
-          mvn flyway:migrate
-          mvn flyway:info
+          ls -al
+          make init
       - name: Run OpenCode with SDD orchestrator agent
         env:
           JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}
@@ -266,6 +215,10 @@ jobs:
         if: ${{ hashFiles('tmp/**') != '' }}
         run: |
           git status
+      - name: Stop containers
+        if: always()
+        run:  |
+          docker compose -f ./support/docker-compose-factory.yml down -v
       - name: Run OpenCode to create pull request
         env:
           JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}

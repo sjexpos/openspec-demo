@@ -1,9 +1,0 @@
-include:
-  - path: ../../compose/base-compose.yml
-    project_directory: ../../compose
-    env_file: e2e.env
-
-services:
-  oauth0mock:
-    volumes:
-      - ./wiremock/oauth0mock:/home/wiremock/mappings:ro
