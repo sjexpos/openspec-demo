@@ -26,6 +26,7 @@ jobs:
               - docs/**
             tests:
               - src/test/**
+              - src/e2e/**
             sources:
               - pom.xml
               - spotbugs-exclude.xml
