@@ -68,7 +68,10 @@ jobs:
       - name: Start containers
         shell: bash
         run: |
-          make start-e2e-env
+          docker compose -f ./support/docker-compose-ci.yml up -d --wait
+      - name: Provisioning resources
+        run: |
+          make init
       - name: Test docker image ${{ env.image_name }}
         uses: ./.github/actions/test-docker-image
         with:
@@ -80,4 +83,4 @@ jobs:
       - name: Stop containers
         if: always()
         run:  |
-          make stop-e2e-env
+          docker compose -f ./support/docker-compose-ci.yml down -v

@@ -1,2 +1,7 @@
 include:
   - ./external-services.yml
+
+services:
+  oauth0mock:
+    volumes:
+      - ../src/test/resources/wiremock/oauth0mock:/home/wiremock/mappings:ro

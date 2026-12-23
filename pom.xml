@@ -72,6 +72,8 @@
         <surefire.skip>false</surefire.skip>
         <failsafe.skip>false</failsafe.skip>
         <pitest.skip>true</pitest.skip>
+        <pitest.report.skip>true</pitest.report.skip>
+
         <argLine></argLine>
 
         <server.port>8080</server.port>
@@ -822,8 +824,11 @@
                         </goals>
                         <configuration>
                             <target>
-                                <copy todir="${project.build.directory}/site">
+                                <copy todir="${project.build.directory}/site/spotbugs">
                                     <fileset dir="${project.build.directory}/reports" includes="spotbugs.html" erroronmissingdir="false"/>
+                                </copy>
+                                <copy todir="${project.build.directory}/site/robot">
+                                    <fileset dir="${project.build.directory}/robot" includes="*.html" erroronmissingdir="false"/>
                                 </copy>
                             </target>
                         </configuration>
@@ -905,6 +910,9 @@
             <plugin>
                 <groupId>org.pitest</groupId>
                 <artifactId>pitest-maven</artifactId>
+                <configuration>
+                    <skip>${pitest.report.skip}</skip>
+                </configuration>
                 <reportSets>
                     <reportSet>
                         <reports>

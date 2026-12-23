@@ -157,17 +157,16 @@ jobs:
       - name: Start containers
         shell: bash
         run: |
-          docker compose -f ./support/docker-compose-ci-itests.yml up -d --wait
+          docker compose -f ./support/docker-compose-ci.yml up -d --wait
       - name: Provisioning resources
         run: |
-          ls -al
           make init
       - name: Testing code
         run: mvn -Dsurefire.skip=true -Dfailsafe.skip=false -Dpitest.skip=true --batch-mode verify
       - name: Stop containers
         if: always()
         run:  |
-          docker compose -f ./support/docker-compose-ci-itests.yml down -v
+          docker compose -f ./support/docker-compose-ci.yml down -v
       - name: Upload integration tested sources
         id: upload-int-tested-sources
         uses: actions/upload-artifact@v7.0.1
@@ -314,7 +313,7 @@ jobs:
           cache-dependency-path: pom.xml
       - name: Run maven site
         if: ${{ env.BRANCH_NAME == inputs.DEFAULT_BRANCH }}
-        run: mvn -Dsurefire.skip=true -Dfailsafe.skip=true -Dpitest.skip=true --batch-mode site
+        run: mvn -Dsurefire.skip=true -Dfailsafe.skip=true -Dpitest.skip=true -Dpitest.report.skip=false --batch-mode site
       - name: Upload site sources
         id: upload-site-sources
         uses: actions/upload-artifact@v7.0.1

@@ -8,8 +8,8 @@ services:
     volumes:
       - './dev-sonar-init.sh:/init.sh'
     healthcheck:
-      test: [ "CMD-SHELL", "http://localhost:9000/api/system/status" ]
-      interval: 5s
+      test: [ "CMD-SHELL", "curl -sf http://localhost:9000/api/system/status | grep -q '\"status\":\"UP\"' || exit 1" ]
+      interval: 10s
       timeout: 5s
       retries: 5
 

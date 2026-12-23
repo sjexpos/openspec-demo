@@ -16,7 +16,8 @@
       <item name="Failsafe" href="failsafe.html" />
       <item name="JaCoCo (Merged)" href="jacoco-merged/index.html" />
       <item name="PIT Test Report" href="pit-reports/index.html" />
-      <item name="Spotbugs" href="spotbugs.html"/>
+      <item name="E2E tests" href="robot/report.html" />
+      <item name="Spotbugs" href="spotbugs/spotbugs.html"/>
       <item name="Sonar" href="sonar-metrics.html"/>
     </menu>
   </body>

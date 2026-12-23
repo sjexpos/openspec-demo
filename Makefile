@@ -15,9 +15,8 @@ DBNAME ?= demo_$(FEATURE)
 TESTDBNAME ?= tests_$(FEATURE)
 E2E_COMPOSE_FILE = ./support/docker-compose-e2e.yml
 E2E_SERVER_PORT = 7070
-E2E_FEATURE = e2e
-E2E_DBNAME = demo_e2e
-E2E_TESTDBNAME = tests_e2e
+E2E_FEATURE = $(BRANCH_SLUG)
+E2E_DBNAME = e2e_$(E2E_FEATURE)
 E2E_POSTGRES_HOST = $(POSTGRES_HOST)
 E2E_POSTGRES_PORT = 2345
 E2E_POSTGRES_USER = postgres
@@ -49,15 +48,28 @@ start-dev: #HELP# Start development docker containers with external services (re
 stop-dev: #HELP# Stop containers which were started by `start-dev` goal
 	@docker compose -f $(DEV_COMPOSE_FILE) down -v
 
-create-resources: 
+create-dev-resources:
 	@chmod 755 ./support/wait-for-it.sh
+	@mkdir -p target
 	@./support/wait-for-it.sh $(POSTGRES_HOST):$(POSTGRES_PORT) -t 5 -- echo "Postgres is running"
 	@PGPASSWORD=$(POSTGRES_PASSWORD) psql -v ON_ERROR_STOP=0 --host $(POSTGRES_HOST) --port $(POSTGRES_PORT) --username $(POSTGRES_USER) --dbname postgres -f ./support/postgres-users.sql
-	@mkdir -p target
 	@sed -e "s|{{DBNAME}}|$(DBNAME)|g" ./support/postgres-database.sql > ./target/postgres-database-develop.sql
 	@PGPASSWORD=$(POSTGRES_PASSWORD) psql -v ON_ERROR_STOP=1 --host $(POSTGRES_HOST) --port $(POSTGRES_PORT) --username $(POSTGRES_USER) --dbname postgres -f ./target/postgres-database-develop.sql
 	@mvn flyway:migrate -Dflyway.url=jdbc:postgresql://$(POSTGRES_HOST):$(POSTGRES_PORT)/$(DBNAME) -Dflyway.user=develop -Dflyway.password=develop
 	@mvn flyway:info -Dflyway.url=jdbc:postgresql://$(POSTGRES_HOST):$(POSTGRES_PORT)/$(DBNAME) -Dflyway.user=develop -Dflyway.password=develop
+	@./support/wait-for-it.sh $(LOCALSTACK_HOST):$(LOCALSTACK_PORT) -t 5 -- echo "Localstack is running"
+	@AWS_ENDPOINT_URL=http://$(LOCALSTACK_HOST):$(LOCALSTACK_PORT) AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=us-east-1 \
+		aws cloudformation deploy \
+		--template-file ./support/localstack-resources.yml \
+		--stack-name dev-$(FEATURE)-stack \
+		--capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM \
+		--parameter-overrides Environment=dev-$(FEATURE)
+
+create-tests-resources:
+	@chmod 755 ./support/wait-for-it.sh
+	@mkdir -p target
+	@./support/wait-for-it.sh $(POSTGRES_HOST):$(POSTGRES_PORT) -t 5 -- echo "Postgres is running"
+	@PGPASSWORD=$(POSTGRES_PASSWORD) psql -v ON_ERROR_STOP=0 --host $(POSTGRES_HOST) --port $(POSTGRES_PORT) --username $(POSTGRES_USER) --dbname postgres -f ./support/postgres-users.sql
 	@sed -e "s|{{DBNAME}}|$(TESTDBNAME)|g" ./support/postgres-database.sql > ./target/postgres-database-test.sql
 	@PGPASSWORD=$(POSTGRES_PASSWORD) psql -v ON_ERROR_STOP=1 --host $(POSTGRES_HOST) --port $(POSTGRES_PORT) --username $(POSTGRES_USER) --dbname postgres -f ./target/postgres-database-test.sql
 	@mvn flyway:migrate -Dflyway.url=jdbc:postgresql://$(POSTGRES_HOST):$(POSTGRES_PORT)/$(TESTDBNAME) -Dflyway.user=test -Dflyway.password=test
@@ -66,15 +78,11 @@ create-resources:
 	@AWS_ENDPOINT_URL=http://$(LOCALSTACK_HOST):$(LOCALSTACK_PORT) AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=us-east-1 \
 		aws cloudformation deploy \
 		--template-file ./support/localstack-resources.yml \
-		--stack-name dev-$(FEATURE)-stack \
-		--capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM \
-		--parameter-overrides Environment=dev-$(FEATURE)
-	@AWS_ENDPOINT_URL=http://$(LOCALSTACK_HOST):$(LOCALSTACK_PORT) AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=us-east-1 \
-		aws cloudformation deploy \
-		--template-file ./support/localstack-resources.yml \
 		--stack-name testing-$(FEATURE)-stack \
 		--capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM \
 		--parameter-overrides Environment=testing-$(FEATURE)
+
+create-resources: create-dev-resources create-tests-resources
 
 init: create-resources #HELP# Setup resources in postgres and localstack (it is used by IA agents and developers)
 	@echo "server.port:$(SERVER_PORT)" > env.properties && \
@@ -88,45 +96,28 @@ init: create-resources #HELP# Setup resources in postgres and localstack (it is 
 		echo "testing.s3.bucket.assets:testing-$(FEATURE)-assets" >> env.properties && \
 		echo "testing.sqs.events.assets:testing-$(FEATURE)-assets-events-queue" >> env.properties
 
-start-e2e-env: # This goal is also used by CI pipeline
-	@expected="$$(docker compose -f $(E2E_COMPOSE_FILE) config --services 2>/dev/null | sort)"; \
-	running="$$(docker compose -f $(E2E_COMPOSE_FILE) ps --status running --services 2>/dev/null | sort)"; \
-	if [ "$$running" = "$$expected" ]; then \
-		echo "E2E docker compose is running, it will be restarted"; \
-		docker compose -f $(E2E_COMPOSE_FILE) down -v; \
-		DB_PASSWORD=$(E2E_POSTGRES_USER) DB_USER=$(E2E_E2E_POSTGRES_PASSWORD) DB_NAME=$(E2E_DBNAME) DB_PORT=$(E2E_POSTGRES_PORT) LOCALSTACK_PORT=$(E2E_LOCALSTACK_PORT) OAUTH0MOCK_PORT=$(E2E_OAUTH0MOCK_PORT) docker compose -f $(E2E_COMPOSE_FILE) up -d --wait; \
-	else \
-		echo "E2E docker compose is not running. Starting it..."; \
-		DB_PASSWORD=$(E2E_POSTGRES_USER) DB_USER=$(E2E_E2E_POSTGRES_PASSWORD) DB_NAME=$(E2E_DBNAME) DB_PORT=$(E2E_POSTGRES_PORT) LOCALSTACK_PORT=$(E2E_LOCALSTACK_PORT) OAUTH0MOCK_PORT=$(E2E_OAUTH0MOCK_PORT) docker compose -f $(E2E_COMPOSE_FILE) up -d --wait; \
-	fi
-
-stop-e2e-env: # This goal is also used by CI pipeline
-	@docker compose -f $(E2E_COMPOSE_FILE) down -v
-
 build: #JVM# build application
 	@mvn clean && mvn verify
 
 run: #JVM# run application (built by `build` goal) using spring-boot maven plugin
 	@AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_S3_PATH_STYLE_ACCESS=true mvn spring-boot:run
 
-run-e2e: start-e2e-env #JVM# Run end2end testing (Start external services in containers and run Robot end 2 end tests)
-	@make create-resources FEATURE=$(E2E_FEATURE) DBNAME=$(E2E_DBNAME) TESTDBNAME=$(E2E_TESTDBNAME) POSTGRES_PORT=$(E2E_POSTGRES_PORT) POSTGRES_USER=$(E2E_POSTGRES_USER) E2E_POSTGRES_PASSWORD=$(E2E_E2E_POSTGRES_PASSWORD) LOCALSTACK_PORT=$(E2E_LOCALSTACK_PORT)
+run-e2e: #JVM# Run end2end testing (Start external services in containers and run Robot end 2 end tests)
 	@SERVER_PORT=$(E2E_SERVER_PORT) \
 		MANAGEMENT_SERVER_PORT=$(E2E_SERVER_PORT) \
-		SPRING_DATASOURCE_HOST=$(E2E_POSTGRES_HOST) \
-		SPRING_DATASOURCE_PORT=$(E2E_POSTGRES_PORT) \
-		SPRING_DATASOURCE_DBNAME=$(E2E_DBNAME) \
-		SPRING_DATASOURCE_USERNAME=$(E2E_POSTGRES_USER) \
-		SPRING_DATASOURCE_PASSWORD=$(E2E_POSTGRES_PASSWORD) \
+		SPRING_DATASOURCE_HOST=$(POSTGRES_HOST) \
+		SPRING_DATASOURCE_PORT=$(POSTGRES_PORT) \
+		SPRING_DATASOURCE_DBNAME=$(TESTDBNAME) \
+		SPRING_DATASOURCE_USERNAME=test \
+		SPRING_DATASOURCE_PASSWORD=test \
         AWS_REGION=us-east-1 \
-        AWS_ENDPOINT_URL=http://$(E2E_LOCALSTACK_HOST):$(E2E_LOCALSTACK_PORT) \
+        AWS_ENDPOINT_URL=http://$(LOCALSTACK_HOST):$(LOCALSTACK_PORT) \
         AWS_ACCESS_KEY_ID=test \
         AWS_SECRET_ACCESS_KEY=test \
         AWS_S3_PATH_STYLE_ACCESS=true \
-        AWS_S3_BUCKET=testing-$(E2E_FEATURE)-assets \
-        AWS_SQS_ASSETS_EVENTS_QUEUE=testing-$(E2E_FEATURE)-assets-events-queue \
+        AWS_S3_BUCKET=testing-$(FEATURE)-assets \
+        AWS_SQS_ASSETS_EVENTS_QUEUE=testing-$(FEATURE)-assets-events-queue \
 		./support/dev-run-e2e.sh
-	@make stop-e2e-env
 
 build-image: #JVM# build docker image
 	@mvn clean && mvn -DskipTests=true install

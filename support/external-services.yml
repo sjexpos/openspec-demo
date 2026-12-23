@@ -10,8 +10,8 @@ services:
     ports:
       - ${DB_PORT:-5432}:5432
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -d postgres -U postgres" ]
-      interval: 5s
+      test: [ "CMD-SHELL", "pg_isready -d $$POSTGRES_DB -U $$POSTGRES_USER" ]
+      interval: 10s
       timeout: 5s
       retries: 5
 
@@ -28,11 +28,10 @@ services:
       - IMAGE_NAME=localstack/localstack:4.3.0
       - S3_SKIP_SIGNATURE_VALIDATION=0
     healthcheck:
-      test: >-
-        curl -sf localhost:4566/_localstack/init/ready | grep -q '"completed": true,'
+      test: [ "CMD-SHELL", "curl -sf localhost:4566/_localstack/init/ready | grep -q '\"completed\": true,'" ]
       interval: 10s
-      timeout: 10s
-      retries: 3
+      timeout: 5s
+      retries: 5
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock"
 
@@ -43,5 +42,10 @@ services:
     ports:
       - "${OAUTH0MOCK_PORT:-6060}:8080"
     command: ["--global-response-templating", "--verbose"]
+    healthcheck:
+      test: [ "CMD-SHELL", "wget --spider -O /dev/null localhost:8080/__admin/health || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     volumes:
       - ./wiremock/oauth0mock:/home/wiremock/mappings:ro

@@ -9,3 +9,5 @@ echo "==========================================================================
 echo ""
 
 robot --outputdir /target/robot --xunit xunit.xml /e2e/tests
+
+chown -R $UID:$GID /target/robot
