@@ -34,7 +34,7 @@ on:
 jobs:
   prepare-matrix:
     name: Prepare docker images matrix
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Convert platforms input parameter to JSON
         id: convert-platforms
@@ -53,7 +53,7 @@ jobs:
   test-docker-images:
     name: Test docker images
     needs: prepare-matrix
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     strategy:
       matrix:
         file: ${{ fromJSON( inputs.images ) }}

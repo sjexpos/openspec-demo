@@ -49,7 +49,7 @@ jobs:
 
   check-styling:
     name: 🔎 Check styling
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-java@v5.6.0
@@ -66,7 +66,7 @@ jobs:
   build-app:
     name: 🏗️ Build code
     needs: [check-styling]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - uses: actions/checkout@v7.0.1
@@ -106,7 +106,7 @@ jobs:
   run-unit-tests:
     name: 🧪 Run Unit Tests
     needs: [build-app]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download compiled sources
@@ -135,7 +135,7 @@ jobs:
   run-int-tests:
     name: ⚙️ Run Integration Tests
     needs: [run-unit-tests]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download unit tested sources
@@ -180,7 +180,7 @@ jobs:
   run-pitest:
     name: Run Mutation Tests
     needs: [run-int-tests]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download integration tested sources
@@ -216,7 +216,7 @@ jobs:
   run-sonarqube:
     name: 🔍 SonarQube Scan
     needs: [ check-styling, run-pitest ]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     services:
       sonarqube:
         image: sonarqube:26.7.0.124771-community
@@ -287,7 +287,7 @@ jobs:
   create-site:
     name: 🌐 Build site reports
     needs: [ run-pitest, run-sonarqube ]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download pitested sources
@@ -327,7 +327,7 @@ jobs:
   run-vulnerability-scan:
     name: 🔎 Vulnerability Scan
     needs: [run-pitest]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Run Snyk to check for vulnerabilities
@@ -377,7 +377,7 @@ jobs:
   publish-coverage:
     name: 📤 Publish coverage
     needs: [create-site]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download site sources
@@ -399,7 +399,7 @@ jobs:
   publish-reports:
     name: 📤 Publish reports
     needs: [create-site]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     if: ${{ github.ref_name == inputs.DEFAULT_BRANCH }}
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
@@ -417,7 +417,7 @@ jobs:
   build-docker-image:
     name: 🐳 Create & publish docker image
     needs: [run-sonarqube, run-vulnerability-scan]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download compiled sources
@@ -444,7 +444,7 @@ jobs:
   run-docker-vulnerability-scan:
     name: 🔎 Docker vulnerability Scan
     needs: [build-docker-image]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Run Snyk to check Docker image for vulnerabilities
@@ -512,7 +512,7 @@ jobs:
   build-native-app:
     name: 🏗️ Build code to native
     needs: [check-styling]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-java@v5.6.0
@@ -529,7 +529,7 @@ jobs:
   build-docker-native-image:
     name: 🐳 Create & publish docker native image
     needs: [ build-native-app ]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Docker build and publish
@@ -563,7 +563,7 @@ jobs:
     name: 🧹 Delete unused artifact
     # build-app, run-unit-tests, run-int-tests, run-pitest and create-site are needed as dependencies because it is using outputs from those jobs
     needs: [build-app, run-unit-tests, run-int-tests, run-pitest, create-site, publish-coverage, build-docker-image, test-docker-image, test-docker-native-image]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Delete compiled sources
         id: delete-compiled-sources

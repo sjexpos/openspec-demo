@@ -45,7 +45,7 @@ jobs:
 
   run-sdd-agent:
     name: Run SDD agent on Jira ticket ${{ inputs.jira_ticket }}"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 360 # 6hs - max github timeout in no self-hosted
     steps:
       - name: Log into dockerhub

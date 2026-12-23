@@ -28,7 +28,7 @@ env:
 jobs:
   run-enrich-agent:
     name: Run enrich agent on Jira ticket ${{ inputs.jira_ticket }}"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60 # 1hs
     steps:
       - name: Override ssh submodules to https with PAT (Personal Access Token)

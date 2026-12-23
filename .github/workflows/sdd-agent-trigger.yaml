@@ -16,7 +16,7 @@ jobs:
   run-enrich-agent:
     name: Run enrich agent on issue
     if: ${{ github.event.label.name == 'sdd-enrich' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 60 # 1hs
     steps:
       - name: Override ssh submodules to https with PAT (Personal Access Token)
@@ -125,7 +125,7 @@ jobs:
   run-sdd-agent:
     name: Run SDD agent on issue
     if: ${{ github.event.label.name == 'sdd-implement' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 360 # 6hs - max github timeout in no self-hosted
     steps:
       - name: Log into dockerhub
