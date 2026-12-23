@@ -45,41 +45,21 @@ jobs:
 
   run-sdd-agent:
     name: Run SDD agent on Jira ticket ${{ inputs.jira_ticket }}"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 360 # 6hs - max github timeout in no self-hosted
-    services:
-      postgres:
-        image: postgres:14.4
-        ports:
-          - 5432:5432
-        credentials:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-      localstack:
-        image: localstack/localstack:4.3.0
-        ports:
-          - 4566:4566
-        credentials:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-        env:
-          DEBUG: 0
-          S3_SKIP_SIGNATURE_VALIDATION: 0
-        options: >-
-          --health-cmd "curl -f http://localhost:4566/_localstack/health"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     steps:
+      - name: Log into dockerhub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Start containers
+        shell: bash
+        run: |
+          docker compose -f ./support/docker-compose-factory.yml up -d --wait
+      - name: Provisioning resources
+        run: |
+          make init
       - name: Override ssh submodules to https with PAT (Personal Access Token)
         run: |
           git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "git@github.com:"
@@ -193,6 +173,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           opencode run --agent "$PR_AGENT" "$PR_PROMPT_CONTENT"
+      - name: Stop containers
+        if: always()
+        run:  |
+          docker compose -f ./support/docker-compose-factory.yml down -v
       - name: Calculate cost
         env:
           JIRA_BASE: ${{ vars.JIRA_BASE }}

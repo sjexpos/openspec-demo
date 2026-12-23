@@ -49,7 +49,7 @@ jobs:
 
   check-styling:
     name: 🔎 Check styling
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-java@v5.6.0
@@ -66,7 +66,7 @@ jobs:
   build-app:
     name: 🏗️ Build code
     needs: [check-styling]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - uses: actions/checkout@v7.0.1
@@ -106,7 +106,7 @@ jobs:
   run-unit-tests:
     name: 🧪 Run Unit Tests
     needs: [build-app]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download compiled sources
@@ -135,39 +135,7 @@ jobs:
   run-int-tests:
     name: ⚙️ Run Integration Tests
     needs: [run-unit-tests]
-    runs-on: ubuntu-24.04
-    services:
-      postgres:
-        image: postgres:14.4
-        ports:
-          - 5432:5432
-        credentials:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-      localstack:
-        image: localstack/localstack:4.3.0
-        ports:
-          - 4566:4566
-        credentials:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-        env:
-          DEBUG: 0
-          S3_SKIP_SIGNATURE_VALIDATION: 0
-        options: >-
-          --health-cmd "curl -f http://localhost:4566/_localstack/health"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download unit tested sources
@@ -181,12 +149,24 @@ jobs:
           distribution: '${{ inputs.JAVA_DIST }}'
           cache: maven
           cache-dependency-path: pom.xml
+      - name: Log into dockerhub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Start containers
+        shell: bash
+        run: |
+          docker compose -f ./support/docker-compose-ci.yml up -d --wait
       - name: Provisioning resources
         run: |
-          ls -al
           make init
       - name: Testing code
         run: mvn -Dsurefire.skip=true -Dfailsafe.skip=false -Dpitest.skip=true --batch-mode verify
+      - name: Stop containers
+        if: always()
+        run:  |
+          docker compose -f ./support/docker-compose-ci.yml down -v
       - name: Upload integration tested sources
         id: upload-int-tested-sources
         uses: actions/upload-artifact@v7.0.1
@@ -200,7 +180,7 @@ jobs:
   run-pitest:
     name: Run Mutation Tests
     needs: [run-int-tests]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download integration tested sources
@@ -236,7 +216,7 @@ jobs:
   run-sonarqube:
     name: 🔍 SonarQube Scan
     needs: [ check-styling, run-pitest ]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     services:
       sonarqube:
         image: sonarqube:26.7.0.124771-community
@@ -307,7 +287,7 @@ jobs:
   create-site:
     name: 🌐 Build site reports
     needs: [ run-pitest, run-sonarqube ]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download pitested sources
@@ -333,7 +313,7 @@ jobs:
           cache-dependency-path: pom.xml
       - name: Run maven site
         if: ${{ env.BRANCH_NAME == inputs.DEFAULT_BRANCH }}
-        run: mvn -Dsurefire.skip=true -Dfailsafe.skip=true -Dpitest.skip=true --batch-mode site
+        run: mvn -Dsurefire.skip=true -Dfailsafe.skip=true -Dpitest.skip=true -Dpitest.report.skip=false --batch-mode site
       - name: Upload site sources
         id: upload-site-sources
         uses: actions/upload-artifact@v7.0.1
@@ -347,7 +327,7 @@ jobs:
   run-vulnerability-scan:
     name: 🔎 Vulnerability Scan
     needs: [run-pitest]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Run Snyk to check for vulnerabilities
@@ -397,7 +377,7 @@ jobs:
   publish-coverage:
     name: 📤 Publish coverage
     needs: [create-site]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download site sources
@@ -419,7 +399,7 @@ jobs:
   publish-reports:
     name: 📤 Publish reports
     needs: [create-site]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     if: ${{ github.ref_name == inputs.DEFAULT_BRANCH }}
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
@@ -437,7 +417,7 @@ jobs:
   build-docker-image:
     name: 🐳 Create & publish docker image
     needs: [run-sonarqube, run-vulnerability-scan]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "SUFFIX=$(echo "${{ env.BRANCH_NAME }}" | tr '/' '-' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
       - name: Download compiled sources
@@ -464,7 +444,7 @@ jobs:
   run-docker-vulnerability-scan:
     name: 🔎 Docker vulnerability Scan
     needs: [build-docker-image]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Run Snyk to check Docker image for vulnerabilities
@@ -532,7 +512,7 @@ jobs:
   build-native-app:
     name: 🏗️ Build code to native
     needs: [check-styling]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-java@v5.6.0
@@ -549,7 +529,7 @@ jobs:
   build-docker-native-image:
     name: 🐳 Create & publish docker native image
     needs: [ build-native-app ]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Docker build and publish
@@ -583,7 +563,7 @@ jobs:
     name: 🧹 Delete unused artifact
     # build-app, run-unit-tests, run-int-tests, run-pitest and create-site are needed as dependencies because it is using outputs from those jobs
     needs: [build-app, run-unit-tests, run-int-tests, run-pitest, create-site, publish-coverage, build-docker-image, test-docker-image, test-docker-native-image]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Delete compiled sources
         id: delete-compiled-sources

@@ -15,7 +15,7 @@ jobs:
 
   changes:
     name: 🔍 changes
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.4
     steps:
       - name: 🔍 Detect changes that affect the app
         id: filter
@@ -26,6 +26,7 @@ jobs:
               - docs/**
             tests:
               - src/test/**
+              - src/e2e/**
             sources:
               - pom.xml
               - spotbugs-exclude.xml

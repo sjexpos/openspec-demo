@@ -1,0 +1,28 @@
+services:
+  sonarqube:
+    image: 'sonarqube:26.7.0.124771-community'
+    container_name: sonarqube
+    restart: no
+    ports:
+      - ${SONAR_PORT:-9000}:9000
+    volumes:
+      - './dev-sonar-init.sh:/init.sh'
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -sf http://localhost:9000/api/system/status | grep -q '\"status\":\"UP\"' || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sonarqube-init:
+    image: 'dwdraju/alpine-curl-jq'
+    container_name: alpine-curl-jq
+    restart: no
+    depends_on:
+      - sonarqube
+    environment:
+      SONAR_USER: admin
+      SONAR_PASSWORD: admin
+      SONAR_NEW_PWD: Admin123456!
+    volumes:
+      - './dev-sonar-init.sh:/init.sh'
+    command: ["/init.sh"]

@@ -11,7 +11,7 @@ jobs:
   append-jira-ticket-to-title:
     name: Append Jira ticket to issue title
     if: ${{ contains(github.event.issue.body, '### Jira Ticket') }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7.0.1

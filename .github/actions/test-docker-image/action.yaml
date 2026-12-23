@@ -51,7 +51,7 @@ runs:
       run: |
         echo "Downloading ${{ inputs.image }} in platform ${{ inputs.platform }}..."
         docker pull $PLATFORM_ARGS ${{ inputs.image }}:${{ inputs.tag }}
-    - name: Test image ${{ inputs.image }}:${{ inputs.tag }} ${{ inputs.platform }}
+    - name: Run image ${{ inputs.image }}:${{ inputs.tag }} ${{ inputs.platform }}
       shell: bash
       run: |
         echo "Run test in ${{ inputs.image }}..."
@@ -61,33 +61,22 @@ runs:
                -e SERVER_PORT=7070 \
                -e MANAGEMENT_SERVER_PORT=7070 \
                -e SPRING_DATASOURCE_HOST=localhost \
-               -e SPRING_DATASOURCE_PORT=5432 \
-               -e SPRING_DATASOURCE_DBNAME=openspec \
-               -e SPRING_DATASOURCE_USERNAME=admin \
-               -e SPRING_DATASOURCE_PASSWORD=secret \
+               -e SPRING_DATASOURCE_PORT=2345 \
+               -e SPRING_DATASOURCE_DBNAME=demo_e2e \
+               -e SPRING_DATASOURCE_USERNAME=postgres \
+               -e SPRING_DATASOURCE_PASSWORD=postgres \
                -e AWS_REGION=us-east-1 \
-               -e AWS_ENDPOINT_URL=http://localhost:4566 \
+               -e AWS_ENDPOINT_URL=http://localhost:4444 \
                -e AWS_ACCESS_KEY_ID=test \
                -e AWS_SECRET_ACCESS_KEY=test \
                -e AWS_S3_PATH_STYLE_ACCESS=true \
-               -e AWS_S3_BUCKET=verification-assets \
-               -e AWS_SQS_ASSETS_EVENTS_QUEUE=verification-assets-events-queue \
+               -e AWS_S3_BUCKET=testing-e2e-assets \
+               -e AWS_SQS_ASSETS_EVENTS_QUEUE=testing-e2e-assets-events-queue \
               ${{ inputs.image }}:${{ inputs.tag }}
-        echo "Waiting for service localhost:7070..."
-        .github/actions/test-docker-image/wait-for-it.sh -h localhost -p 7070 -t 300 -- echo "Service is running!"
-        sleep 10s
-    - name: Health check
+    - name: Running E2E tests
       shell: bash
       run: |
-        health=$(curl -s "http://localhost:7070/actuator/health")
-        echo $health
-        status=$(echo $health | jq -r '.status') 
-        if [ "$status" == "UP" ]; then 
-          echo "Service is up and running." 
-          exit 0
-        fi
-        echo "Health check failed"
-        exit 1
+        ./support/e2e-runner.sh
     - name: Show logs if failure
       if: failure()
       shell: bash

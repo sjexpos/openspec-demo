@@ -8,7 +8,7 @@ jobs:
 
   cleanup-pr-images:
     name: 🧹 Cleanup PR docker images
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     strategy:
       matrix:
         file: [ "sjexpossdd/openspec-demo", "sjexpossdd/openspec-demo-native" ]
